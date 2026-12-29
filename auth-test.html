@@ -77,18 +77,45 @@
     const email = document.getElementById("email");
     const password = document.getElementById("password");
 
-    document.getElementById("signup").onclick = async () => {
-      status.textContent = "Creating account...";
+    
+document.getElementById("signup").onclick = async () => {
+  status.textContent = "Creating account...";
 
-      const { error } = await supabase.auth.signUp({
-        email: email.value.trim(),
-        password: password.value
-      });
+  const userEmail = email.value.trim();
+  const userPassword = password.value;
 
-      status.textContent = error
-        ? error.message
-        : "Registration submitted. Check your email if confirmation is required.";
-    };
+  if (!userEmail || !userPassword) {
+    status.textContent = "Please enter email and password.";
+    return;
+  }
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: userEmail,
+      password: userPassword
+    });
+
+    if (error) {
+      console.error("Signup error:", error);
+
+      status.textContent =
+        "Signup failed: " + error.message +
+        " | Code: " + (error.code || "Not provided") +
+        " | Status: " + (error.status || "Not provided");
+
+      return;
+    }
+
+    status.textContent = data.user?.identities?.length === 0
+      ? "This email may already be registered. Try signing in."
+      : "Registration submitted. Check your email for confirmation.";
+
+  } catch (err) {
+    console.error(err);
+    status.textContent = "Unexpected error: " + err.message;
+  }
+};
+
 
     document.getElementById("login").onclick = async () => {
       status.textContent = "Signing in...";

@@ -1,142 +1,1610 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#153d35">
-<meta name="description" content="SmartMoney personal finance tracker">
-<link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#090d1b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#090d1b">
 <title>SmartMoney – Personal Finance</title>
 <style>
-:root{--g:#153d35;--g2:#246653;--bg:#f4f7f5;--tx:#17231f;--mu:#68766f;--ln:#e3eae5;--rd:#bd4949;--bl:#356f9b;--go:#f5b83d}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#090d1b;--panel:#121b30;--panel2:#192641;--text:#f3f6ff;--muted:#91a0bb;--teal:#21f3c3;--blue:#55a7ff;--purple:#a77bff;--pink:#ff6bb5;--red:#ff6c82;--border:rgba(255,255,255,.09)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:78px}
-header{background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-header b{font-size:20px}header b i{color:var(--go);font-style:normal}
-input,select,button{font:inherit;width:100%;padding:10px;border:1px solid #d7e0d9;border-radius:10px;background:#fff;color:var(--tx)}
-header input{width:auto;background:#1d5247;color:#fff;border-color:#2f6b5d}
-main{max-width:720px;margin:auto;padding:12px}
-.c{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.k{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px;min-width:0}
-.k small{color:var(--mu);display:block;font-size:12px}.k b{font-size:19px;overflow-wrap:anywhere}
-.gr{color:var(--g2)}.rd{color:var(--rd)}.bl{color:var(--bl)}
-h3{margin:16px 0 8px;font-size:15px;color:var(--g)}h3:first-child{margin-top:4px}
-.f{display:grid;gap:8px}.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.p{background:var(--g);color:#fff;border:0;font-weight:650}.s{background:#e7eee9;color:var(--g);border:0;font-weight:650;width:auto;padding:6px 12px}
-.x{background:#fae9e9;color:var(--rd);border:0;width:auto;padding:5px 10px;font-size:12px}
-.r{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.r:last-child{border:0}
-.r small,.n{color:var(--mu);font-size:12px}
-.bar{height:8px;background:#e9efeb;border-radius:6px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--g2)}
-.t{font-size:11px;padding:2px 8px;border-radius:10px;background:#e4f1ea;color:#1d5a46;white-space:nowrap}.t.w{background:#fff3d6;color:#8a5a00}.t.b{background:#fde3e3;color:#a32020}
-.al{background:#fff3d6;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;border-radius:0;background:none;color:var(--mu);padding:12px 0;font-size:12px}nav button.on{color:var(--g2);font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--ln)}th:first-child,td:first-child{text-align:left}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,rgba(33,243,195,.10),transparent 35%),radial-gradient(ellipse at 90% 15%,rgba(167,123,255,.12),transparent 35%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#authView{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(100%,430px);padding:32px;background:#121b30;border:1px solid rgba(33,243,195,.25);border-radius:24px;box-shadow:0 0 55px rgba(33,243,195,.1),0 0 90px rgba(167,123,255,.08)}
+.brand{font-size:26px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--teal)}
+.muted{color:var(--muted)}
+.auth-card h2{margin:25px 0 8px}
+.field{display:grid;gap:7px;margin:15px 0}
+.field label{font-size:13px;color:#c4cee0}
+.field input,.field select,.field textarea{width:100%;padding:12px;background:#0b1426;border:1px solid var(--border);border-radius:10px;color:white;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal)}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(110deg,var(--teal),#6be7ff);color:#061712;box-shadow:0 0 20px #21f3c322}
+.secondary{background:#202d47;color:white;border:1px solid var(--border)}
+.full{width:100%;margin-top:12px}
+.auth-switch{background:none;border:0;color:var(--teal);margin-top:15px}
+.message{font-size:13px;color:var(--teal);margin-top:12px;overflow-wrap:anywhere;line-height:1.5}
+.app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:rgba(12,19,35,.96);border-right:1px solid var(--border);padding:24px 15px;z-index:10;display:flex;flex-direction:column;backdrop-filter:blur(16px)}
+.sidebar .brand{padding:0 12px 25px}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#697995;padding:12px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid transparent;background:transparent;color:#aab6cc;text-align:left;border-radius:11px;margin:3px 0;font-size:13px}
+.nav-btn:hover,.nav-btn.active{background:linear-gradient(100deg,#21f3c31c,#a77bff17);border-color:#21f3c33b;color:white}
+.nav-icon{font-size:18px;width:23px;text-align:center}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:15px}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;background:#090d1bdc;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
+.top-right{display:flex;align-items:center;gap:12px}
+.user-email{font-size:12px;color:var(--muted);max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.small-btn{padding:9px 12px;font-size:12px}
+.menu-toggle{display:none}
+.content{width:min(1250px,94%);margin:30px auto}
+.page-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:23px}
+.page-heading h1{font-size:clamp(23px,3vw,31px);margin:0 0 7px}
+.page-heading p{margin:0;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:linear-gradient(145deg,rgba(25,38,65,.96),rgba(15,24,42,.96));border:1px solid var(--border);border-radius:17px;padding:20px;box-shadow:0 12px 35px #0002;transition:.2s;min-width:0}
+.card:hover{border-color:#21f3c34d;box-shadow:0 0 24px #21f3c30c}
+.stat-label{color:var(--muted);font-size:12px}
+.stat-value{font-size:clamp(18px,2.3vw,25px);font-weight:800;margin-top:13px;overflow-wrap:anywhere}
+.teal{color:var(--teal)}.blue{color:var(--blue)}.purple{color:var(--purple)}.pink{color:var(--pink)}.red{color:var(--red)}
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-top:18px}
+.section-title{font-size:17px;margin:0 0 16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .field{margin:0}
+.form-grid .wide{grid-column:1/-1}
+.form-actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.form-actions button{flex:1}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:530px;font-size:12px}
+th,td{padding:13px 10px;border-bottom:1px solid var(--border);text-align:left}
+th{color:var(--muted);font-weight:500}
+td{color:#e5ebf8}
+.action-btn{background:transparent;border:0;color:var(--blue);padding:4px 6px;font-size:12px}
+.delete-btn{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:25px 8px;font-size:13px}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#21f3c318;color:var(--teal);font-size:10px}
+.badge.pinkbg{background:#ff6bb51b;color:var(--pink)}
+.bar-row{margin:15px 0}
+.bar-info{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px;gap:10px}
+.bar-track{height:8px;border-radius:20px;background:#ffffff12;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--teal),var(--purple))}
+.notice{padding:12px 14px;border:1px solid #55a7ff44;background:#55a7ff12;color:#b9d9ff;border-radius:11px;font-size:12px;line-height:1.6;margin-bottom:16px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:30px}
+.language-select{background:#15213a;color:white;border:1px solid var(--border);padding:8px;border-radius:9px;font-size:12px}
+.csv-upload{border:1px dashed #21f3c366;background:#21f3c309;border-radius:13px;padding:18px;margin-top:10px}
+.csv-upload input[type=file]{width:100%;padding:12px;background:#0b1426;border:1px solid var(--border);border-radius:9px;color:var(--muted)}
+.csv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.csv-stat{background:#0b1426;border:1px solid var(--border);border-radius:10px;padding:12px}
+.csv-stat strong{display:block;font-size:20px;margin-top:5px}
+.csv-stat span{font-size:11px;color:var(--muted)}
+.csv-preview{margin-top:15px}
+.csv-preview table{min-width:700px}
+.csv-status{font-size:10px;font-weight:700}
+.csv-ready{color:var(--teal)}
+.csv-duplicate{color:#ffc66b}
+.csv-invalid{color:var(--red)}
+.csv-help{font-size:12px;color:var(--muted);line-height:1.7}
+@media(max-width:950px){.sidebar{width:215px}.main{margin-left:215px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+.sidebar{transform:translateX(-100%);transition:.25s;width:255px;box-shadow:15px 0 40px #0007}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}.menu-toggle{display:inline-block}
+.topbar{padding:0 4%;height:65px}.user-email{display:none}
+.content{margin:23px auto}.panel-grid{grid-template-columns:1fr}
+}
+@media(max-width:450px){.stats{gap:9px}.card{padding:14px}.stat-value{font-size:18px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.csv-stats{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<header><b>Smart<i>Money</i></b><input type="month" id="mon" aria-label="Month"></header>
-<main id="v"></main>
-<nav id="nav"></nav>
-<script>
-"use strict";
-const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const INR=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN'),DAY=864e5;
-const CATS={Income:['Salary','Business','Interest','Other Income'],Expense:['Rent','Groceries','Utilities','Mobile & Internet','Transport','Fuel','Dining Out','Shopping','Health','Education','Entertainment','Travel','Insurance','EMI Payment','Subscriptions','Other Expense'],Savings:['Mutual Funds / SIP','Fixed Deposit','Emergency Fund','Other Savings']};
-const KW=[['SALARY','Salary'],['RENT','Rent'],['ZOMATO','Dining Out'],['SWIGGY','Dining Out'],['BIGBASKET','Groceries'],['BLINKIT','Groceries'],['DMART','Groceries'],['AMAZON','Shopping'],['FLIPKART','Shopping'],['MYNTRA','Shopping'],['UBER','Transport'],['RAPIDO','Transport'],['PETROL','Fuel'],['HPCL','Fuel'],['BPCL','Fuel'],['NETFLIX','Subscriptions'],['SPOTIFY','Subscriptions'],['JIO','Mobile & Internet'],['AIRTEL','Mobile & Internet'],['ELECTRIC','Utilities'],['PHARM','Health'],['HOSPITAL','Health'],['INSURANCE','Insurance'],['SIP','Mutual Funds / SIP'],['EMI','EMI Payment'],['LOAN','EMI Payment'],['INTEREST','Interest']];
-const MODES=['UPI','Cash','Debit Card','Credit Card','Net Banking'],PAYS=['Cumulative','Monthly','Quarterly','Half-yearly','Yearly'];
-const typeOf=c=>Object.keys(CATS).find(t=>CATS[t].includes(c));
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const uid=()=>crypto.randomUUID?crypto.randomUUID():'sm-'+Date.now()+Math.random().toString(16).slice(2);
-let R=[],idb,mon=today().slice(0,7),tab=0,q='';
-/* ---- IndexedDB (all records in one store, kind in field k) ---- */
-const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('SmartMoneyDB',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('r'))r.result.createObjectStore('r',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const run=(m,f)=>new Promise((ok,no)=>{const t=idb.transaction('r',m),rq=f(t.objectStore('r'));t.oncomplete=()=>ok(rq&&rq.result);t.onerror=t.onabort=()=>no(t.error)});
-const put=async o=>{o.id=o.id||uid();await run('readwrite',s=>s.put(o));R=R.filter(x=>x.id!==o.id);R.push(o)};
-const rm=async id=>{await run('readwrite',s=>s.delete(id));R=R.filter(x=>x.id!==id)};
-const of=k=>R.filter(x=>x.k===k),V=id=>$('#'+id).value;
-const sum=(t,c)=>of('tx').filter(x=>x.d.slice(0,7)===mon&&typeOf(x.c)===t&&(!c||x.c===c)).reduce((a,x)=>a+x.a,0);
-/* ---- calculations ---- */
-function loan(x){const r=x.r/1200,n=x.n,P=x.p,e=Math.round(r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n),d0=new Date(x.d),w=new Date();
-  let k=(w.getFullYear()-d0.getFullYear())*12+w.getMonth()-d0.getMonth()+(w.getDate()>=d0.getDate()?1:0);k=Math.max(0,Math.min(n,k));
-  const bal=k>=n?0:r?P*Math.pow(1+r,k)-e*(Math.pow(1+r,k)-1)/r:P-e*k,nx=new Date(d0);nx.setMonth(d0.getMonth()+k);return{e,k,left:n-k,bal:Math.max(0,bal),nx}}
-function fd(x){const d0=new Date(x.d),w=new Date(),end=new Date(d0);end.setMonth(d0.getMonth()+x.n);const m={Monthly:1,Quarterly:3,'Half-yearly':6,Yearly:12}[x.pay]||0,cut=Math.min(end,w),y=Math.max(0,cut-d0)/(365*DAY);
-  const earned=m?x.p*x.r/100*y:x.p*(Math.pow(1+x.r/400,4*y)-1),mo=Math.max(0,(cut.getFullYear()-d0.getFullYear())*12+cut.getMonth()-d0.getMonth()-(cut.getDate()<d0.getDate()?1:0));
-  const paid=m?Math.floor(mo/m)*x.p*x.r/100*m/12:0,mat=m?x.p:x.p*Math.pow(1+x.r/400,4*x.n/12),days=Math.round((end-w)/DAY);
-  return{earned,paid,mat,tot:m?x.p*x.r/100*x.n/12:mat-x.p,days,end,m,run:days>0}}
-function od(x){const f=R.find(y=>y.id===x.fd),lim=f?f.p*x.pct/100:0,dr=of('odl').filter(l=>l.od===x.id).reduce((a,l)=>a+(l.t=='W'?l.a:-l.a),0);return{lim,dr,av:lim-dr,ut:lim?dr/lim:0,cost:Math.max(0,dr)*x.rate/1200}}
-const cardBal=x=>Math.max(0,x.td-(x.pd||0));
-const cardSt=x=>{const b=cardBal(x);return b<=0?['Paid','']:x.md>0&&(x.pd||0)>=x.md?['Minimum paid','w']:x.dd<today()?['Overdue','b']:['Payment due','']};
-function dues(){const o=[],n=new Date();n.setHours(0,0,0,0);const dd=d=>Math.round((new Date(d)-n)/DAY);
-  of('loan').forEach(x=>{const f=loan(x);if(f.left>0&&dd(f.nx)<=7)o.push([dd(f.nx),'EMI · '+x.nm+' '+INR(f.e)])});
-  of('card').forEach(x=>{if(cardBal(x)>0&&dd(x.dd)<=7)o.push([dd(x.dd),'Card · '+x.cd+' '+INR(cardBal(x))])});
-  of('fd').forEach(x=>{const f=fd(x);if(f.days>=0&&f.days<=30)o.push([f.days,'FD matures · '+x.nm])});return o.sort((a,b)=>a[0]-b[0])}
-const when=d=>d<0?`${-d} days overdue`:d==0?'today':`in ${d} days`;
-/* ---- views ---- */
-function home(){
-  const i=sum('Income'),e=sum('Expense'),s=sum('Savings'),rows=CATS.Expense.map(c=>[c,sum('Expense',c)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=rows.length?rows[0][1]:1;
-  const L=of('loan').map(loan).filter(f=>f.left>0),cb=of('card').reduce((a,x)=>a+cardBal(x),0),fdv=of('fd').filter(x=>fd(x).run).reduce((a,x)=>a+x.p,0),dr=of('od').reduce((a,x)=>a+od(x).dr,0),dl=dues();
-  const over=CATS.Expense.filter(c=>{const b=(R.find(x=>x.id==='bud:'+c)||{}).a;return b&&sum('Expense',c)>b}).length;
-  return (dl.length?`<div class=al><b>Reminders</b><br>${dl.map(d=>`${E(d[1])} — ${when(d[0])}`).join('<br>')}</div>`:'')+
-  `<div class=g><div class=k><small>Income</small><b class=gr>${INR(i)}</b></div><div class=k><small>Expenses</small><b class=rd>${INR(e)}</b></div><div class=k><small>Savings</small><b class=bl>${INR(s)}</b></div><div class=k><small>Available balance</small><b>${INR(i-e-s)}</b></div>
-  <div class=k><small>Savings rate</small><b>${i?Math.round(s/i*100):0}%</b></div><div class=k><small>Monthly EMI</small><b>${INR(L.reduce((a,f)=>a+f.e,0))}</b></div>
-  <div class=k><small>Loan outstanding</small><b class=rd>${INR(L.reduce((a,f)=>a+f.bal,0))}</b></div><div class=k><small>Card dues</small><b class=rd>${INR(cb)}</b></div>
-  <div class=k><small>FD invested</small><b>${INR(fdv)}</b></div><div class=k><small>OD drawn</small><b>${INR(dr)}</b></div></div>
-  ${over?`<p><span class="t b">${over} categor${over>1?'ies':'y'} over budget</span></p>`:''}
-  <h3>Spending by category</h3><div class=c>${rows.map(([c,v])=>`<div style="margin:9px 0"><div class=r style="border:0;padding:0"><span>${E(c)}</span><b>${INR(v)}</b></div><div class=bar><i style="width:${v/mx*100}%"></i></div></div>`).join('')||'<span class=n>No expenses this month yet.</span>'}</div>
-  <p class=n>Balance = income − expenses − savings transfers. Credit-card purchases go in their category with mode Credit Card; track the card bill in Dues, not as an expense.</p>`}
-function add(){
-  const opt=Object.keys(CATS).map(t=>`<optgroup label=${t}>${CATS[t].map(c=>`<option>${E(c)}</option>`).join('')}</optgroup>`).join('');
-  const l=of('tx').filter(x=>x.d.slice(0,7)===mon&&(!q||(x.c+x.n+x.m).toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d));
-  return `<div class=c><div class=f><div class=f2><input type=date id=d value="${today()}"><input type=number id=a placeholder="Amount ₹" inputmode=decimal step=.01></div><select id=c>${opt}</select>
-  <div class=f2><select id=m>${MODES.map(m=>`<option>${m}</option>`).join('')}</select><input id=n placeholder="Note"></div><button class=p onclick="addTx()">Save transaction</button></div></div>
-  <div class=c><b>Import bank / UPI statement (CSV)</b><p class=n>Columns: Date, Narration, Debit, Credit. Categories are guessed from keywords; check them in the list below. Import each date range only once.</p><input type=file accept=".csv" onchange="csvIn(this)"></div>
-  <h3>${l.length} entries · ${mon}</h3><input placeholder="Search" value="${E(q)}" oninput="q=this.value.toLowerCase();render(1)" style="margin-bottom:8px"><div class=c>${l.map(x=>`<div class=r><div><b>${E(x.c)}</b> <small>${E(x.n)}</small><br><small>${x.d} · ${E(x.m)}</small></div><div style="text-align:right"><b class="${typeOf(x.c)=='Income'?'gr':typeOf(x.c)=='Savings'?'bl':'rd'}">${INR(x.a)}</b><br><button class=x onclick="del('${x.id}')">Delete</button></div></div>`).join('')||'<span class=n>Nothing yet.</span>'}</div>`}
-function budget(){
-  const B=id=>(R.find(x=>x.id==='bud:'+id)||{}).a||0;
-  return `<div class=c><b>Planned monthly income</b><input type=number value="${B('_inc')||''}" placeholder="₹" onchange="setB('_inc',this.value)"></div><h3>Budget per category</h3><div class=c>`+
-  CATS.Expense.map(c=>{const a=sum('Expense',c),p=B(c);return `<div style="margin:10px 0"><div class=r style="border:0;padding:0"><span>${E(c)}<br><small>Spent ${INR(a)} ${p&&a>p?'<span class="t b">over</span>':p&&a>=.9*p?'<span class="t w">near limit</span>':''}</small></span><input style="width:110px" type=number placeholder="Plan ₹" value="${p||''}" onchange="setB('${c.replace(/'/g,"\\'")}',this.value)"></div>${p?`<div class=bar><i style="width:${Math.min(100,a/p*100)}%;background:${a>p?'var(--rd)':'var(--g2)'}"></i></div>`:''}</div>`}).join('')+
-  `</div><p class=n>Unallocated plan: ${INR(B('_inc')-CATS.Expense.reduce((a,c)=>a+B(c),0))}</p>`}
-function duesV(){
-  return `<h3>Loans &amp; EMI</h3><div class=c><div class=f><input id=ln placeholder="Loan name"><div class=f2><input id=lp type=number placeholder="Loan amount ₹"><input id=lr type=number step=.01 placeholder="Interest % p.a."></div><div class=f2><input id=lm type=number placeholder="Tenure (months)"><input id=ld type=date title="First EMI date"></div><button class=p onclick="addLoan()">Add loan</button></div><p class=n>Use the date of the first EMI.</p></div>`+
-  of('loan').map(x=>{const f=loan(x);return `<div class=c><div class=r style="border:0"><b>${E(x.nm)}</b><button class=x onclick="del('${x.id}')">Delete</button></div><div class=g3><div><small class=n>EMI</small><br><b>${INR(f.e)}</b></div><div><small class=n>Outstanding</small><br><b class=rd>${INR(f.bal)}</b></div><div><small class=n>Paid/left</small><br><b>${f.k}/${f.left}</b></div></div><p class=n>Next due: ${f.left?f.nx.toLocaleDateString('en-IN'):'Closed'}</p><div class=bar><i style="width:${f.k/x.n*100}%"></i></div></div>`}).join('')+
-  `<h3>Credit-card statements</h3><div class=c><div class=f><input id=cn placeholder="Card name"><div class=f2><input id=cs type=date title="Statement date"><input id=cdd type=date title="Due date"></div><div class=f2><input id=ct type=number placeholder="Total due ₹"><input id=cm type=number placeholder="Minimum due ₹"></div><button class=p onclick="addCard()">Add statement</button></div></div>`+
-  of('card').sort((a,b)=>a.dd.localeCompare(b.dd)).map(x=>{const s=cardSt(x);return `<div class=c><div class=r style="border:0"><b>${E(x.cd)}</b><span class="t ${s[1]}">${s[0]}</span></div><p class=n>Due ${x.dd} · Total ${INR(x.td)} · Min ${INR(x.md||0)} · Paid ${INR(x.pd||0)}</p><div class=f2><button class=s onclick="payCard('${x.id}')">Record payment</button><button class=x onclick="del('${x.id}')">Delete</button></div></div>`}).join('')}
-function fdodV(){
-  const F=of('fd');
-  return `<h3>Fixed deposits</h3><div class=c><div class=f><input id=fn placeholder="FD name (e.g. SBI FD 1)"><div class=f2><input id=fp type=number placeholder="Principal ₹"><input id=fr type=number step=.01 placeholder="Rate % p.a."></div><div class=f2><input id=fd0 type=date title="Start date"><input id=fm type=number placeholder="Tenure (months)"></div><select id=fy>${PAYS.map(p=>`<option>${p}</option>`).join('')}</select><button class=p onclick="addFd()">Add FD</button></div></div>`+
-  F.map(x=>{const f=fd(x);return `<div class=c><div class=r style="border:0"><b>${E(x.nm)}</b><span class="t ${f.run?(f.days<=30?'w':''):'b'}">${f.run?(f.days<=30?'Maturing soon':'Active'):'Matured'}</span></div><div class=g3><div><small class=n>Principal</small><br><b>${INR(x.p)}</b></div><div><small class=n>Earned so far</small><br><b class=gr>${INR(f.earned)}</b></div><div><small class=n>Paid out</small><br><b>${INR(f.paid)}</b></div><div><small class=n>Maturity value</small><br><b>${INR(f.mat)}</b></div><div><small class=n>Total interest</small><br><b>${INR(f.tot)}</b></div><div><small class=n>Interest ÷ principal</small><br><b>${(f.tot/x.p*100).toFixed(1)}%</b></div></div><p class=n>${x.pay} · ${x.r}% · matures ${f.end.toLocaleDateString('en-IN')}</p><button class=x onclick="del('${x.id}')">Delete</button></div>`}).join('')+
-  `<h3>Overdraft (OD) against FD</h3><div class=c><div class=f><input id=on placeholder="OD name"><select id=of2>${F.map(x=>`<option value="${x.id}">${E(x.nm)}</option>`).join('')||'<option value="">Add an FD first</option>'}</select><div class=f2><input id=op type=number value=90 placeholder="Limit % of FD"><input id=orr type=number step=.01 placeholder="OD rate % p.a."></div><button class=p onclick="addOd()">Add OD</button></div><p class=n>Limit % depends on your bank; check its rule.</p></div>`+
-  of('od').map(x=>{const o=od(x);return `<div class=c><div class=r style="border:0"><b>${E(x.nm)}</b><button class=x onclick="del('${x.id}')">Delete</button></div><div class=g3><div><small class=n>Limit</small><br><b>${INR(o.lim)}</b></div><div><small class=n>Drawn</small><br><b class=rd>${INR(o.dr)}</b></div><div><small class=n>Available</small><br><b class=gr>${INR(o.av)}</b></div></div><p class=n>Utilisation ${Math.round(o.ut*100)}% · est. interest ${INR(o.cost)} / month</p><div class=f2><button class=s onclick="odl('${x.id}','W')">Withdraw</button><button class=s onclick="odl('${x.id}','R')">Repay</button></div></div>`}).join('')}
-function more(){
-  const yr=mon.slice(0,4),T=of('tx');let rows='',ti=0,te=0,ts=0;
-  for(let m=1;m<=12;m++){const p=yr+'-'+String(m).padStart(2,'0'),f=t=>T.filter(x=>x.d.slice(0,7)===p&&typeOf(x.c)===t).reduce((a,x)=>a+x.a,0),i=f('Income'),e=f('Expense'),s=f('Savings');ti+=i;te+=e;ts+=s;rows+=`<tr><td>${p.slice(5)}</td><td>${INR(i)}</td><td>${INR(e)}</td><td>${INR(s)}</td></tr>`}
-  return `<h3>${yr} summary</h3><div class=c><table><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Savings</th></tr>${rows}<tr><th>Total</th><th>${INR(ti)}</th><th>${INR(te)}</th><th>${INR(ts)}</th></tr></table></div>
-  <h3>Backup &amp; restore</h3><div class=c><p class=n>Records are stored only in this browser on this device and are not encrypted. Clearing browser data or losing the phone can erase them. Export a backup regularly and keep it safe.</p><div class=f2><button class=p onclick="exp()">Download backup</button><button class=s onclick="$('#bk').click()">Restore backup</button></div><input id=bk type=file accept=".json" hidden onchange="imp(this)"><p class=n id=msg>${R.length} records stored on this device.</p></div>`}
-const TABS=[['Home',home],['Add',add],['Budget',budget],['Dues',duesV],['FD/OD',fdodV],['More',more]];
-function render(keep){const y=scrollY;$('#v').innerHTML=TABS[tab][1]();$('#nav').innerHTML=TABS.map((t,i)=>`<button class="${i==tab?'on':''}" style="flex:1" onclick="tab=${i};q='';render();scrollTo(0,0)">${t[0]}</button>`).join('');if(keep){scrollTo(0,y);const s=$('input[placeholder=Search]');if(s){s.focus();s.setSelectionRange(99,99)}}}
-/* ---- actions ---- */
-const bad=m=>{alert(m);return 1};
-async function addTx(){const a=+V('a');if(!a||a<=0||!V('d'))return bad('Enter a date and a valid amount');await put({k:'tx',d:V('d'),c:V('c'),a:Math.round(a*100)/100,m:V('m'),n:V('n').trim()});render()}
-async function del(id){if(confirm('Delete this entry? Only a backup can bring it back.')){await rm(id);render(1)}}
-async function setB(c,v){await put({id:'bud:'+c,k:'bud',a:+v||0});render(1)}
-async function addLoan(){const x={k:'loan',nm:V('ln').trim(),p:+V('lp'),r:+V('lr')||0,n:+V('lm'),d:V('ld')};if(!x.nm||!x.p||!x.n||!x.d)return bad('Fill name, amount, tenure and first EMI date');await put(x);render()}
-async function addCard(){const x={k:'card',cd:V('cn').trim(),sd:V('cs'),dd:V('cdd'),td:+V('ct'),md:+V('cm')||0,pd:0};if(!x.cd||!x.dd||!x.td)return bad('Fill card name, due date and total due');await put(x);render()}
-async function payCard(id){const x=R.find(y=>y.id===id),a=+prompt('Amount paid ₹');if(a>0){x.pd=(x.pd||0)+a;await put(x);render(1)}}
-async function addFd(){const x={k:'fd',nm:V('fn').trim(),p:+V('fp'),r:+V('fr'),d:V('fd0'),n:+V('fm'),pay:V('fy')};if(!x.nm||!x.p||!x.r||!x.d||!x.n)return bad('Fill every FD field');await put(x);render()}
-async function addOd(){const x={k:'od',nm:V('on').trim(),fd:V('of2'),pct:+V('op')||90,rate:+V('orr')||0};if(!x.nm||!x.fd)return bad('Enter a name and choose an FD');await put(x);render()}
-async function odl(id,t){const a=+prompt(t=='W'?'Amount withdrawn ₹':'Amount repaid ₹');if(a>0){await put({k:'odl',od:id,t,a,d:today()});render(1)}}
-const row=l=>{const o=[];let c='',q=false;for(const h of l){if(h=='"')q=!q;else if(h==','&&!q){o.push(c);c=''}else c+=h}o.push(c);return o};
-function pd(s){s=(s||'').trim();let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m)return(m[3].length==2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=s.match(/^\d{4}-\d{2}-\d{2}/);return m?m[0]:null}
-function csvIn(el){const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{let n=0,sk=0;for(const l of rd.result.split(/\r?\n/)){if(!l.trim())continue;const c=row(l),d=pd(c[0]),dr=parseFloat((c[2]||'').replace(/,/g,'')),cr=parseFloat((c[3]||'').replace(/,/g,''));if(!d||!(dr>0||cr>0)){sk++;continue}
-  const nar=(c[1]||'').toUpperCase(),h=KW.find(k=>nar.includes(k[0]));let cat=h?h[1]:cr>0?'Other Income':'Other Expense';if(cr>0&&typeOf(cat)!='Income')cat='Other Income';
-  await put({k:'tx',d,c:cat,a:cr>0?cr:dr,m:nar.includes('UPI')?'UPI':'Net Banking',n:(c[1]||'').slice(0,60)});n++}alert(n+' rows imported, '+sk+' skipped (e.g. header). Please check the categories.');render()};rd.readAsText(f)}
-function exp(){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'SmartMoney',formatVersion:2,exportedAt:new Date().toISOString(),records:R},null,1)],{type:'application/json'}));a.href=u;a.download='SmartMoney-Backup-'+today()+'.json';a.click();URL.revokeObjectURL(u);$('#msg').textContent='Backup downloaded ('+R.length+' records).'}
-function imp(el){const f=el.files[0];if(!f)return;f.text().then(async t=>{try{const b=JSON.parse(t);if(b.app!=='SmartMoney'||!Array.isArray(b.records)||!b.records.every(x=>x&&typeof x.id==='string'&&typeof x.k==='string'))throw 0;if(!confirm('Restore replaces ALL data currently on this device. Continue?'))return;await run('readwrite',s=>s.clear());R=[];for(const x of b.records)await put(x);alert('Restored '+R.length+' records');render()}catch(e){alert('That is not a valid SmartMoney backup file.')}})}
-$('#mon').value=mon;$('#mon').onchange=e=>{mon=e.target.value||mon;render()};
-(async()=>{try{idb=await open();R=await run('readonly',s=>s.getAll());render()}catch(e){$('#v').innerHTML='<div class=c>Local storage is unavailable in this browser. Please use Chrome and turn off private browsing.</div>'}
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{})})();
+
+<section id="authView">
+  <div class="auth-card">
+    <div class="brand">Smart<span>Money</span></div>
+    <p class="muted">Your money. Your goals. Your control.</p>
+    <h2 id="authHeading">Welcome back</h2>
+    <p class="muted" id="authDescription">Sign in to access your personal finance dashboard.</p>
+    <form id="authForm">
+      <div class="field"><label>Email address</label><input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input id="authPassword" type="password" minlength="6" required autocomplete="current-password" placeholder="Enter password"></div>
+      <button id="authSubmit" class="btn primary full">Sign In</button>
+    </form>
+    <button id="googleBtn" class="btn secondary full" type="button">Continue with Google</button>
+    <button id="toggleAuth" class="auth-switch" type="button">New here? Create an account</button>
+    <div id="authMessage" class="message"></div>
+  </div>
+</section>
+
+<section id="appView" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Smart<span>Money</span></div>
+    <div class="nav-label">MAIN MENU</div>
+    <button class="nav-btn active" data-page="overview"><span class="nav-icon">⌂</span> Overview</button>
+    <button class="nav-btn" data-page="transactions"><span class="nav-icon">↔</span> Transactions</button>
+    <button class="nav-btn" data-page="budgets"><span class="nav-icon">◉</span> Budgets</button>
+    <button class="nav-btn" data-page="loans"><span class="nav-icon">▤</span> Loans & EMI</button>
+    <button class="nav-btn" data-page="cards"><span class="nav-icon">▣</span> Credit Cards</button>
+    
+<button class="nav-btn" data-page="fds"><span class="nav-icon">◈</span> Fixed Deposits</button>
+<button class="nav-btn" data-page="od"><span class="nav-icon">⇄</span> OD Against FD</button>
+
+<a class="nav-btn" href="bank-accounts.html" style="text-decoration:none">
+  <span class="nav-icon">🏦</span> Bank Accounts
+</a>
+
+<button class="nav-btn" data-page="reports"><span class="nav-icon">▥</span> Reports</button>
+
+    <div class="sidebar-bottom">
+      <div class="nav-label">PREFERENCES</div>
+      <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span> Settings</button>
+      <button class="nav-btn" id="sideLogout"><span class="nav-icon">↪</span> Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-right">
+        <button class="btn secondary small-btn menu-toggle" id="menuToggle">☰</button>
+        <strong id="topTitle">Overview</strong>
+      </div>
+      <div class="top-right">
+        <span id="syncStatus" class="muted">Connecting...</span>
+        <span id="userEmail" class="user-email"></span>
+        <button class="btn secondary small-btn" id="logoutBtn">Sign Out</button>
+      </div>
+    </header>
+    <div class="content" id="pageContent"></div>
+    <footer class="footer">SmartMoney • Personal Finance Management</footer>
+  </main>
+</section>
+
+<script type="module">
+import { supabase } from "./supabase-client.js";
+
+const $ = id => document.getElementById(id);
+const currency = value => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(value)||0);
+const today = () => {
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+const monthNow = () => today().slice(0,7);
+
+let user=null;
+let records=[];
+let page="overview";
+let signup=false;
+let editingId=null;
+let csvRows=[];
+let csvFileName="";
+
+const modules={
+  transactions:{
+    title:"Transactions",type:"tx",singular:"Transaction",
+    fields:[
+    ["type","Type","select",[
+  "expense",
+  "income",
+  "transfer",
+  "card_payment",
+  "loan_repayment"
+]],
+      ["amount","Amount (₹)","number"],
+      ["category","Category","text"],
+      ["description","Description","text"],
+      ["date","Date","date"]
+    ]
+  },
+  budgets:{
+    title:"Budgets",type:"bud",singular:"Budget",
+    fields:[
+      ["name","Budget Name","text"],
+      ["category","Category","text"],
+      ["limit","Monthly Limit (₹)","number"],
+      ["month","Budget Month","month"]
+    ]
+  },
+  loans:{
+    title:"Loans & EMI",type:"loan",singular:"Loan",
+    fields:[
+      ["name","Loan Name","text"],
+      ["principal","Original Loan Amount (₹)","number"],
+      ["balance","Outstanding Balance (₹)","number"],
+      ["rate","Annual Interest Rate (%)","number"],
+      ["emi","Monthly EMI (₹)","number"],
+      ["dueDate","Next EMI Date","date"]
+    ]
+  },
+  cards:{
+    title:"Credit Cards",type:"card",singular:"Credit Card",
+    fields:[
+      ["name","Card Name","text"],
+      ["bank","Bank","text"],
+      ["limit","Credit Limit (₹)","number"],
+      ["outstanding","Outstanding Amount (₹)","number"],
+      ["dueDate","Payment Due Date","date"],
+      ["statementDate","Statement Date","date"]
+    ]
+  },
+  fds:{
+    title:"Fixed Deposits",type:"fd",singular:"Fixed Deposit",
+    fields:[
+      ["bank","Bank / Institution","text"],
+      ["principal","Deposit Amount (₹)","number"],
+      ["rate","Annual Interest Rate (%)","number"],
+      ["startDate","Deposit Date","date"],
+      ["maturityDate","Maturity Date","date"],
+      ["payout","Interest Payout","select",["Cumulative","Monthly","Quarterly","Half-yearly","Yearly"]]
+    ]
+  },
+  od:{
+    title:"OD Against FD",type:"od",singular:"OD Account",
+    fields:[
+      ["bank","Bank","text"],
+      ["linkedFd","Linked FD","text"],
+      ["limit","OD Limit (₹)","number"],
+      ["drawn","Current Amount Used (₹)","number"],
+      ["rate","Annual OD Interest Rate (%)","number"]
+    ]
+  }
+};
+
+function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function message(id,text,error=false){
+  const el=$(id);
+  if(el){el.textContent=text;el.style.color=error?"#ff6c82":"#21f3c3";}
+}
+function authScreen(){
+  $("authView").classList.remove("hidden");
+  $("appView").classList.add("hidden");
+  user=null;
+  records=[];
+  csvRows=[];
+}
+function setAuthMode(){
+  $("authHeading").textContent=signup?"Create your account":"Welcome back";
+  $("authDescription").textContent=signup?"Register for your private finance account.":"Sign in to access your finance dashboard.";
+  $("authSubmit").textContent=signup?"Create Account":"Sign In";
+  $("toggleAuth").textContent=signup?"Already registered? Sign in":"New here? Create an account";
+  $("authPassword").autocomplete=signup?"new-password":"current-password";
+  message("authMessage","");
+}
+
+$("toggleAuth").addEventListener("click",()=>{signup=!signup;setAuthMode();});
+
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+  $("authSubmit").disabled=true;
+  message("authMessage",signup?"Creating account...":"Signing in...");
+  try{
+    if(signup){
+      const {data,error}=await supabase.auth.signUp({email,password});
+      if(error)throw error;
+      if(data.session)await enterApp(data.session.user);
+      else message("authMessage","Registration submitted. Please check your email for confirmation.");
+    }else{
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      await enterApp(data.user);
+    }
+  }catch(err){message("authMessage",err.message,true);}
+  finally{$("authSubmit").disabled=false;}
+});
+
+$("googleBtn").addEventListener("click",async()=>{
+  message("authMessage","Connecting to Google...");
+  try{
+    const {error}=await supabase.auth.signInWithOAuth({
+      provider:"google",
+      options:{redirectTo:location.origin+location.pathname}
+    });
+    if(error)throw error;
+  }catch(err){message("authMessage",err.message,true);}
+});
+
+async function enterApp(account){
+  if(!account)return;
+  user=account;
+  $("userEmail").textContent=account.email||"Signed in";
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  await loadRecords();
+  renderPage();
+}
+
+async function signOut(){
+  try{
+    const {error}=await supabase.auth.signOut();
+    if(error)throw error;
+    authScreen();
+  }catch(err){$("syncStatus").textContent=err.message;}
+}
+$("logoutBtn").addEventListener("click",signOut);
+$("sideLogout").addEventListener("click",signOut);
+$("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+
+async function loadRecords(){
+  if(!user)return;
+  $("syncStatus").textContent="Syncing...";
+  try{
+    const {data,error}=await supabase.from("finance_records")
+      .select("record_id,record_type,payload")
+      .eq("user_id",user.id);
+    if(error)throw error;
+
+    records=(data||[]).map(row=>({
+      ...(row.payload||{}),
+      id:row.record_id,
+      recordType:row.record_type
+    }));
+
+    $("syncStatus").textContent="☁ Cloud synced";
+  }catch(err){
+    $("syncStatus").textContent="Sync error";
+    console.error(err);
+    alert("Could not load your records: "+err.message);
+  }
+}
+
+function byType(type){
+  return records.filter(r=>r.recordType===type);
+}
+function getMonthlyTx(){
+  return byType("tx").filter(r=>(r.date||"").slice(0,7)===monthNow());
+}
+
+function totals(){
+  const list=getMonthlyTx();
+
+  const income=list
+    .filter(r=>r.type==="income")
+    .reduce((s,r)=>s+Number(r.amount||0),0);
+
+  const expense=list
+    .filter(r=>r.type==="expense")
+    .reduce((s,r)=>s+Number(r.amount||0),0);
+
+  return {
+    income,
+    expense,
+    savings:income-expense
+  };
+}
+
+// Calculate current bank balances from cloud records.
+function getTotalBankBalance(){
+  return byType("account")
+    .filter(a=>a.kind==="bank_account")
+    .reduce((total,a)=>{
+      const opening=Number(a.openingBalance||0);
+
+      const transactions=Array.isArray(a.transactions)
+        ? a.transactions : [];
+
+      const balance=transactions.reduce((sum,t)=>{
+        const amount=Number(t.amount||0);
+
+        if(t.type==="deposit") return sum+amount;
+        if(t.type==="withdrawal") return sum-amount;
+
+        return sum;
+      },opening);
+
+      return total+balance;
+    },0);
+}
+
+function cardStat(label,value,color,sub=""){
+  return `<div class="card"><div class="stat-label">${label}</div><div class="stat-value ${color}">${value}</div>${sub?`<div class="stat-label" style="margin-top:9px">${sub}</div>`:""}</div>`;
+}
+function heading(title,desc,button=""){
+  return `<div class="page-heading"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`;
+}
+
+function makePieChart(title, items) {
+  const valid = items.filter(x => Number(x.value) > 0);
+  const total = valid.reduce((s, x) => s + Number(x.value), 0);
+
+  if (!total) {
+    return `
+      <section class="card">
+        <h2 class="section-title">${title}</h2>
+        <div class="empty">No data available yet.</div>
+      </section>`;
+  }
+
+  let current = 0;
+  const gradient = valid.map(item => {
+    const start = current;
+    current += Number(item.value) / total * 100;
+    return `${item.color} ${start}% ${current}%`;
+  }).join(", ");
+
+  return `
+    <section class="card">
+      <h2 class="section-title">${title}</h2>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:22px;padding:12px 0">
+        <div style="
+          width:145px;height:145px;flex-shrink:0;
+          border-radius:50%;
+          background:conic-gradient(${gradient});
+          display:grid;place-items:center">
+          <div style="
+            width:88px;height:88px;border-radius:50%;
+            background:var(--card,#121a2d);
+            display:grid;place-items:center;text-align:center">
+            <div>
+              <small>Total</small>
+              <strong style="display:block;font-size:13px">${currency(total)}</strong>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:130px">
+          ${valid.map(item => `
+            <div style="display:flex;align-items:center;gap:8px;margin:9px 0;font-size:13px">
+              <span style="width:11px;height:11px;border-radius:3px;background:${item.color}"></span>
+              <span style="flex:1">${safe(item.label)}</span>
+              <strong>${(Number(item.value)/total*100).toFixed(1)}%</strong>
+            </div>
+            <div class="muted" style="margin:0 0 8px 19px">
+              ${currency(item.value)}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </section>`;
+}
+
+function makeMonthlyChart() {
+  const all = byType("tx");
+  const months = [];
+
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - i);
+
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+
+    const monthRecords = all.filter(r =>
+      String(r.date || "").slice(0,7) === key
+    );
+
+    months.push({
+      label: d.toLocaleDateString("en-IN",{month:"short"}),
+      income: monthRecords
+        .filter(r=>r.type==="income")
+        .reduce((s,r)=>s+Number(r.amount||0),0),
+      expense: monthRecords
+        .filter(r=>r.type==="expense")
+        .reduce((s,r)=>s+Number(r.amount||0),0)
+    });
+  }
+
+  const max = Math.max(
+    1,
+    ...months.flatMap(m=>[m.income,m.expense])
+  );
+
+  return `
+    <section class="card">
+      <h2 class="section-title">Six-Month Cash Flow</h2>
+      <div style="display:flex;gap:16px;font-size:12px;margin-bottom:16px">
+        <span style="color:#36c99a">● Income</span>
+        <span style="color:#f07891">● Expenses</span>
+      </div>
+      <div style="display:flex;align-items:end;gap:8px;height:180px">
+        ${months.map(m=>`
+          <div style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px">
+            <div style="height:145px;width:100%;display:flex;align-items:end;justify-content:center;gap:3px">
+              <div title="Income: ${currency(m.income)}"
+                style="width:35%;max-width:20px;height:${m.income/max*100}%;min-height:${m.income?3:0}px;background:#36c99a;border-radius:4px 4px 0 0"></div>
+              <div title="Expenses: ${currency(m.expense)}"
+                style="width:35%;max-width:20px;height:${m.expense/max*100}%;min-height:${m.expense?3:0}px;background:#f07891;border-radius:4px 4px 0 0"></div>
+            </div>
+            <small class="muted">${m.label}</small>
+          </div>
+        `).join("")}
+      </div>
+    </section>`;
+}
+
+function renderOverview(){
+  const t=totals();
+
+  const loans=byType("loan").reduce((s,r)=>s+Number(r.balance||0),0);
+  const cards=byType("card").reduce((s,r)=>s+Number(r.outstanding||0),0);
+  const fds=byType("fd").reduce((s,r)=>s+Number(r.principal||0),0);
+  const od=byType("od").reduce((s,r)=>s+Number(r.drawn||0),0);
+
+  const recent=[...byType("tx")]
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||""))
+    .slice(0,6);
+
+  const bankBalance=getTotalBankBalance();
+  const totalAssets=bankBalance+fds;
+  const totalLiabilities=loans+cards+od;
+  const netWorth=totalAssets-totalLiabilities;
+
+  // Expense category breakdown
+  const categories={};
+
+  getMonthlyTx()
+    .filter(r=>r.type==="expense")
+    .forEach(r=>{
+      const name=r.category||"Other";
+      categories[name]=(categories[name]||0)+Number(r.amount||0);
+    });
+
+  const chartColors=[
+    "#36c99a",
+    "#7189ed",
+    "#e8b45c",
+    "#b17ce7",
+    "#f07891",
+    "#48b9d0",
+    "#ff985c",
+    "#a3cf62"
+  ];
+
+  const categoryItems=Object.entries(categories)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([label,value],i)=>({
+      label,
+      value,
+      color:chartColors[i%chartColors.length]
+    }));
+
+  return `
+    ${heading("Financial Overview ✨","Your complete financial picture at a glance.")}
+
+    <div class="stats">
+      ${cardStat("Total Bank Balance",currency(bankBalance),"teal")}
+      ${cardStat("Total Assets",currency(totalAssets),"teal")}
+      ${cardStat("Total Liabilities",currency(totalLiabilities),"pink")}
+      ${cardStat("Net Worth",currency(netWorth),netWorth>=0?"purple":"pink")}
+      ${cardStat("Monthly Income",currency(t.income),"teal")}
+      ${cardStat("Monthly Expenses",currency(t.expense),"pink")}
+      ${cardStat("Monthly Savings",currency(t.savings),"purple")}
+      ${cardStat("Loan Outstanding",currency(loans),"blue")}
+      ${cardStat("Credit Card Dues",currency(cards),"pink")}
+      ${cardStat("FD Investments",currency(fds),"teal")}
+      ${cardStat("OD Amount Used",currency(od),"purple")}
+      ${cardStat("Savings Rate",t.income?((t.savings/t.income)*100).toFixed(1)+"%":"0%","blue")}
+    </div>
+
+    <div class="panel-grid">
+      ${makePieChart("Income vs Expenses",[
+        {label:"Income",value:t.income,color:"#36c99a"},
+        {label:"Expenses",value:t.expense,color:"#f07891"}
+      ])}
+
+      ${makePieChart("Expense Categories",categoryItems)}
+
+      ${makeMonthlyChart()}
+    </div>
+
+    <div class="panel-grid">
+      <section class="card">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="form-actions">
+          <button class="btn primary" data-go="transactions">＋ Transaction</button>
+          <button class="btn secondary" data-go="loans">＋ Loan</button>
+        </div>
+        <div class="form-actions">
+          <button class="btn secondary" data-go="cards">＋ Credit Card</button>
+          <button class="btn secondary" data-go="fds">＋ Fixed Deposit</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Recent Transactions</h2>
+        ${recent.length?tableFor(recent,"tx"):'<div class="empty">No transactions added yet.</div>'}
+      </section>
+    </div>
+  `;
+}
+
+function tableFor(list,type){
+  if(!list.length)return '<div class="empty">No records yet. Add your first record.</div>';
+  let columns=[];
+  if(type==="tx")columns=[["date","Date"],["category","Category"],["type","Type"],["amount","Amount"]];
+  if(type==="bud")columns=[["name","Budget"],["category","Category"],["limit","Limit"],["month","Month"]];
+  if(type==="loan")columns=[["name","Loan"],["balance","Outstanding"],["emi","EMI"],["dueDate","Due Date"]];
+  if(type==="card")columns=[["name","Card"],["bank","Bank"],["outstanding","Outstanding"],["dueDate","Due Date"]];
+  if(type==="fd")columns=[["bank","Bank"],["principal","Principal"],["rate","Rate %"],["maturityDate","Maturity"]];
+  if(type==="od")columns=[["bank","Bank"],["limit","OD Limit"],["drawn","Used"],["rate","Rate %"]];
+  if(type==="odl")columns=[["date","Date"],["action","Action"],["amount","Amount"],["note","Note"]];
+
+  return `<div class="table-wrap"><table><thead><tr>${columns.map(c=>`<th>${c[1]}</th>`).join("")}<th>Actions</th></tr></thead><tbody>
+  ${list.map(r=>`<tr>${columns.map(c=>`<td>${["amount","limit","balance","emi","outstanding","principal","drawn"].includes(c[0])?currency(r[c[0]]):safe(r[c[0]])}</td>`).join("")}
+  <td><button class="action-btn" data-edit="${safe(r.id)}">Edit</button><button class="action-btn delete-btn" data-delete="${safe(r.id)}">Delete</button></td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+
+function fieldHtml(field, values = {}) {
+  const [key, label, type, options] = field;
+
+  const value = values[key] ??
+    (type === "date" ? today() :
+    type === "month" ? monthNow() : "");
+
+  let control = "";
+
+  if (type === "select") {
+    control = `
+      <select name="${key}" required>
+        ${options.map(o => `
+          <option value="${o}" ${String(value) === o ? "selected" : ""}>
+            ${o}
+          </option>
+        `).join("")}
+      </select>`;
+  } else {
+    control = `
+      <input
+        name="${key}"
+        type="${type}"
+        ${type === "number" ? 'min="0" step="0.01" inputmode="decimal"' : ""}
+        ${["date", "month"].includes(type) ? "" : `placeholder="${label}"`}
+        value="${safe(value)}"
+        required
+      >`;
+  }
+
+  return `
+    <div class="field">
+      <label>${label}</label>
+      ${control}
+    </div>`;
+}
+
+
+function csvImportPanel(){
+  return `
+  <section class="card" style="margin-top:18px">
+    <h2 class="section-title">Import Bank / UPI CSV</h2>
+    <p class="csv-help">
+      Upload a CSV statement downloaded from your bank or UPI app. SmartMoney will read common transaction columns and show you a preview before importing.
+    </p>
+    <div class="notice">
+      Your CSV is processed in this browser and imported into your signed-in SmartMoney account. Check the preview carefully before confirming. CSV files are not guaranteed to use the same column names or date format across all banks.
+    </div>
+    <div class="csv-upload">
+      <div class="field">
+        <label for="csvFile">Choose CSV file</label>
+        <input id="csvFile" type="file" accept=".csv,text/csv">
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn primary" id="previewCsvBtn">Preview CSV</button>
+        <button type="button" class="btn secondary" id="clearCsvBtn">Clear Preview</button>
+      </div>
+      <div id="csvMessage" class="message"></div>
+    </div>
+    <div id="csvPreviewArea" class="csv-preview"></div>
+  </section>`;
+}
+
+function renderModule(key){
+  const mod=modules[key];
+  const list=byType(mod.type);
+  const values=editingId?list.find(r=>r.id===editingId)||{}:{};
+  const formTitle=editingId?"Edit "+mod.singular:"Add "+mod.singular;
+  const fields=mod.fields.map(f=>fieldHtml(f,values)).join("");
+  const amountKey={transactions:"amount",budgets:"limit",loans:"balance",cards:"outstanding",fds:"principal",od:"drawn"}[key];
+  const total=list.reduce((s,r)=>s+Number(r[amountKey]||0),0);
+
+  let extra="";
+  if(key==="loans")extra=`<div class="notice">Monthly EMI total: ${currency(list.reduce((s,r)=>s+Number(r.emi||0),0))}. Outstanding balances are the amounts you enter and update.</div>`;
+  if(key==="cards")extra=`<div class="notice">Total card outstanding: ${currency(total)}. Please update outstanding amounts after payments.</div>`;
+  if(key==="fds"){
+  const fdSummary = list.reduce((summary, fd) => {
+    const result = calculateFD(
+      fd.principal,
+      fd.rate,
+      fd.startDate,
+      fd.maturityDate,
+      fd.payout
+    );
+
+    if (result) {
+      summary.principal += result.principal;
+      summary.interest += result.interest;
+      summary.maturity += result.maturityAmount;
+    }
+
+    return summary;
+  }, {
+    principal: 0,
+    interest: 0,
+    maturity: 0
+  });
+
+  extra = `
+    <div class="summary">
+      ${cardStat("Total FD Principal", currency(fdSummary.principal), "teal")}
+      ${cardStat("Expected Interest", currency(fdSummary.interest), "purple")}
+      ${cardStat("Expected Maturity", currency(fdSummary.maturity), "teal")}
+    </div>
+    <div class="notice">
+      Maturity values are estimates. Actual bank payouts may differ.
+    </div>
+  `;
+}
+  if(key==="od")extra=`<div class="notice">Estimated monthly interest on current OD usage: ${currency(list.reduce((s,r)=>s+Number(r.drawn||0)*Number(r.rate||0)/1200,0))}. Actual bank interest may differ.</div>`;
+  if(key==="budgets")extra=budgetProgress(list);
+
+  return `${heading(mod.title,"Manage your "+mod.title.toLowerCase()+" in one place.")}
+    ${extra}
+    <div class="panel-grid">
+      <section class="card">
+        <h2 class="section-title">${formTitle}</h2>
+        <form id="recordForm">
+          <div class="form-grid">${fields}</div>
+          <div class="form-actions">
+            <button class="btn primary" id="saveRecord">${editingId?"Update Record":"Save Record"}</button>
+            ${editingId?'<button class="btn secondary" type="button" id="cancelEdit">Cancel</button>':""}
+          </div>
+        </form>
+        <div id="moduleMessage" class="message"></div>
+      </section>
+      <section class="card">
+        <h2 class="section-title">${mod.title} Records <span class="badge">${list.length} records</span></h2>
+        ${tableFor(list,mod.type)}
+      </section>
+    </div>
+    ${key==="transactions"?csvImportPanel():""}`;
+}
+
+function budgetProgress(list){
+  if(!list.length)return "";
+  const tx=getMonthlyTx().filter(r=>r.type==="expense");
+  return `<div class="card" style="margin-bottom:17px"><h2 class="section-title">Monthly Budget Progress</h2>
+  ${list.filter(b=>!b.month||b.month===monthNow()).map(b=>{
+    const used=tx.filter(t=>(t.category||"").toLowerCase()===(b.category||"").toLowerCase()).reduce((s,t)=>s+Number(t.amount||0),0);
+    const limit=Number(b.limit||0);
+    const pct=limit?Math.min(100,used/limit*100):0;
+    return `<div class="bar-row"><div class="bar-info"><span>${safe(b.category||b.name)}</span><span>${currency(used)} / ${currency(limit)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+  }).join("")}</div>`;
+}
+
+function renderOD(){
+  const accounts=byType("od");
+  const logs=byType("odl");
+  return `${renderModule("od")}
+  <section class="card" style="margin-top:18px">
+    <h2 class="section-title">OD Withdrawals & Repayments</h2>
+    <form id="odLogForm">
+      <div class="form-grid">
+        <div class="field"><label>OD Account</label><select name="account" required>${accounts.map(a=>`<option value="${safe(a.id)}">${safe(a.bank||a.linkedFd||"OD Account")}</option>`).join("")}</select></div>
+        <div class="field"><label>Action</label><select name="action"><option value="Withdrawal">Withdrawal</option><option value="Repayment">Repayment</option></select></div>
+        <div class="field"><label>Amount (₹)</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label>Date</label><input name="date" type="date" value="${today()}" required></div>
+        <div class="field wide"><label>Note</label><input name="note" maxlength="120"></div>
+      </div>
+      <div class="form-actions"><button class="btn primary">Save OD Activity</button></div>
+    </form>
+    <div id="odLogMessage" class="message"></div>
+    <h2 class="section-title" style="margin-top:22px">OD Activity History</h2>
+    ${tableFor(logs,"odl")}
+  </section>`;
+}
+
+function renderReports(){
+  const t=totals();
+  const tx=byType("tx");
+  const allIncome=tx.filter(r=>r.type==="income").reduce((s,r)=>s+Number(r.amount||0),0);
+  const allExpense=tx.filter(r=>r.type==="expense").reduce((s,r)=>s+Number(r.amount||0),0);
+  const cats={};
+  getMonthlyTx().filter(r=>r.type==="expense").forEach(r=>cats[r.category||"Other"]=(cats[r.category||"Other"]||0)+Number(r.amount||0));
+  const categoryBars=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([name,value])=>`<div class="bar-row"><div class="bar-info"><span>${safe(name)}</span><strong>${currency(value)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,allExpense?value/allExpense*100:0)}%"></div></div></div>`).join("");
+
+  return `${heading("Reports & Analytics","Understand your income, spending and financial position.")}
+  <div class="stats">
+    ${cardStat("All-time Income",currency(allIncome),"teal")}
+    ${cardStat("All-time Expenses",currency(allExpense),"pink")}
+    ${cardStat("This Month Savings",currency(t.savings),"purple")}
+    ${cardStat("Transactions",String(tx.length),"blue")}
+  </div>
+  <div class="panel-grid">
+    <section class="card"><h2 class="section-title">This Month Spending by Category</h2>${categoryBars||'<div class="empty">Add expense transactions to see your spending chart.</div>'}</section>
+    <section class="card"><h2 class="section-title">Financial Snapshot</h2>
+      <p class="muted">Loans outstanding: <strong>${currency(byType("loan").reduce((s,r)=>s+Number(r.balance||0),0))}</strong></p>
+      <p class="muted">Credit card dues: <strong>${currency(byType("card").reduce((s,r)=>s+Number(r.outstanding||0),0))}</strong></p>
+      <p class="muted">FD principal: <strong>${currency(byType("fd").reduce((s,r)=>s+Number(r.principal||0),0))}</strong></p>
+      <p class="muted">OD currently used: <strong>${currency(byType("od").reduce((s,r)=>s+Number(r.drawn||0),0))}</strong></p>
+    </section>
+  </div>`;
+}
+
+function renderSettings(){
+  return `${heading("Settings","Manage your SmartMoney preferences.")}
+  <section class="card">
+    <h2 class="section-title">Language</h2>
+    <p class="muted">Language selection will be connected to translated dashboard labels in a later upgrade.</p>
+    <div class="field" style="max-width:300px"><label>Preferred language</label>
+      <select id="languageChoice"><option value="en">English</option><option value="te">తెలుగు (Telugu)</option><option value="hi">हिन्दी (Hindi)</option></select>
+    </div>
+    <div id="settingsMessage" class="message">Your records are stored in your signed-in account.</div>
+  </section>
+  <section class="card" style="margin-top:17px">
+    <h2 class="section-title">Account & Privacy</h2>
+    <p class="muted">Your finance records are requested using your signed-in user ID. Supabase Row Level Security must remain enabled to protect each user's data.</p>
+  </section>`;
+}
+
+function renderPage(){
+  if(!user)return;
+  editingId=null;
+  $("topTitle").textContent=page==="overview"?"Overview":page==="reports"?"Reports":page==="settings"?"Settings":modules[page]?.title||page;
+  document.querySelectorAll(".nav-btn[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+
+  if(page==="overview")$("pageContent").innerHTML=renderOverview();
+  else if(page==="reports")$("pageContent").innerHTML=renderReports();
+  else if(page==="settings")$("pageContent").innerHTML=renderSettings();
+  else if(page==="od")$("pageContent").innerHTML=renderOD();
+  else if(modules[page])$("pageContent").innerHTML=renderModule(page);
+
+  bindPageActions();
+}
+
+function bindPageActions(){
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+
+  document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{
+    const item=records.find(r=>r.id===b.dataset.edit);
+    if(!item)return;
+    editingId=item.id;
+    renderPageWithEdit();
+  }));
+
+  document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteRecord(b.dataset.delete)));
+
+  const form=$("recordForm");
+  if(form)form.addEventListener("submit",saveRecord);
+
+  const cancel=$("cancelEdit");
+  if(cancel)cancel.addEventListener("click",()=>{editingId=null;renderPage();});
+
+  const odForm=$("odLogForm");
+  if(odForm)odForm.addEventListener("submit",saveODLog);
+
+  const previewButton=$("previewCsvBtn");
+  if(previewButton)previewButton.addEventListener("click",previewCSV);
+
+  const clearButton=$("clearCsvBtn");
+  if(clearButton)clearButton.addEventListener("click",clearCSVPreview);
+}
+
+function renderPageWithEdit(){
+  const key=page;
+  const mod=modules[key];
+  const list=byType(mod.type);
+  const item=list.find(r=>r.id===editingId)||{};
+  $("pageContent").innerHTML=renderModule(key);
+  const form=$("recordForm");
+  if(!form)return;
+
+  mod.fields.forEach(([name])=>{
+    const input=form.elements.namedItem(name);
+    if(input&&item[name]!==undefined)input.value=item[name];
+  });
+
+  bindPageActions();
+}
+
+function go(next){
+  if(!modules[next]&&!["overview","reports","settings"].includes(next))return;
+  page=next;
+  editingId=null;
+  csvRows=[];
+  csvFileName="";
+  $("sidebar").classList.remove("open");
+  renderPage();
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+
+function calculateFD(principal, rate, startDate, maturityDate, payout) {
+  principal = Number(principal);
+  rate = Number(rate);
+
+  if (
+    !Number.isFinite(principal) ||
+    !Number.isFinite(rate) ||
+    principal <= 0 ||
+    rate < 0 ||
+    !startDate ||
+    !maturityDate
+  ) {
+    return null;
+  }
+
+  const start = new Date(startDate + "T00:00:00");
+  const maturity = new Date(maturityDate + "T00:00:00");
+
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(maturity.getTime()) ||
+    maturity <= start
+  ) {
+    return null;
+  }
+
+  const days = Math.ceil(
+    (maturity - start) / (1000 * 60 * 60 * 24)
+  );
+
+  const years = days / 365;
+  const frequency = {
+    "Monthly": 12,
+    "Quarterly": 4,
+    "Half-yearly": 2,
+    "Yearly": 1
+  };
+
+  let maturityAmount;
+  let interest;
+
+  if (payout === "Cumulative") {
+    const n = 4;
+    maturityAmount =
+      principal * Math.pow(1 + rate / (100 * n), n * years);
+    interest = maturityAmount - principal;
+  } else {
+    interest = principal * rate * years / 100;
+    maturityAmount = principal;
+  }
+
+  return {
+    principal,
+    interest,
+    maturityAmount,
+    days,
+    payout
+  };
+}
+
+async function saveRecord(e){
+  e.preventDefault();
+  const mod=modules[page];
+  const form=e.currentTarget;
+  const payload={};
+
+  for(const [name,label,type] of mod.fields){
+    const input=form.elements.namedItem(name);
+    let value=input.value;
+    if(type==="number"){
+      value=Number(value);
+      if(!Number.isFinite(value)||value<0){
+        message("moduleMessage","Please enter a valid non-negative number.",true);
+        return;
+      }
+    }
+    payload[name]=value;
+  }
+
+  if(page==="transactions"&&payload.amount<=0){
+    message("moduleMessage","Amount must be greater than zero.",true);
+    return;
+  }
+  if(page==="transactions"&&!payload.date){
+    message("moduleMessage","Please select a date.",true);
+    return;
+  }
+
+  const id=editingId||crypto.randomUUID();
+  $("saveRecord").disabled=true;
+  message("moduleMessage","Saving your record...");
+
+  try{
+    let result;
+    if(editingId){
+      result=await supabase.from("finance_records")
+        .update({payload})
+        .eq("user_id",user.id)
+        .eq("record_id",id)
+        .eq("record_type",mod.type);
+    }else{
+      result=await supabase.from("finance_records").insert({
+        user_id:user.id,
+        record_id:id,
+        record_type:mod.type,
+        payload
+      });
+    }
+
+    if(result.error)throw result.error;
+    editingId=null;
+    await loadRecords();
+    renderPage();
+  }catch(err){
+    message("moduleMessage",err.message,true);
+  }finally{
+    const btn=$("saveRecord");
+    if(btn)btn.disabled=false;
+  }
+}
+
+async function deleteRecord(id){
+  const item=records.find(r=>r.id===id);
+  if(!item||!confirm("Delete this record permanently?"))return;
+
+  $("syncStatus").textContent="Deleting...";
+  try{
+    const {error}=await supabase.from("finance_records")
+      .delete()
+      .eq("user_id",user.id)
+      .eq("record_id",id)
+      .eq("record_type",item.recordType);
+
+    if(error)throw error;
+    await loadRecords();
+    renderPage();
+  }catch(err){
+    alert("Could not delete record: "+err.message);
+  }
+}
+
+async function saveODLog(e){
+  e.preventDefault();
+  const f=e.currentTarget;
+  const account=records.find(r=>r.id===f.elements.account.value&&r.recordType==="od");
+
+  if(!account){
+    message("odLogMessage","Please create an OD account first.",true);
+    return;
+  }
+
+  const amount=Number(f.elements.amount.value);
+  if(!amount||amount<=0){
+    message("odLogMessage","Enter a valid amount.",true);
+    return;
+  }
+
+  const action=f.elements.action.value;
+  const current=Number(account.drawn||0);
+  const next=action==="Withdrawal"?current+amount:current-amount;
+
+  if(next<0){
+    message("odLogMessage","Repayment cannot exceed the amount currently used.",true);
+    return;
+  }
+  if(next>Number(account.limit||0)){
+    message("odLogMessage","This withdrawal exceeds the OD limit.",true);
+    return;
+  }
+
+  const logId=crypto.randomUUID();
+  const payload={
+    date:f.elements.date.value,
+    action,
+    amount,
+    note:f.elements.note.value,
+    accountId:account.id
+  };
+
+  try{
+    const {error}=await supabase.from("finance_records").insert({
+      user_id:user.id,
+      record_id:logId,
+      record_type:"odl",
+      payload
+    });
+    if(error)throw error;
+
+    const {error:updateError}=await supabase.from("finance_records")
+      .update({payload:{...account,drawn:next}})
+      .eq("user_id",user.id)
+      .eq("record_id",account.id)
+      .eq("record_type","od");
+
+    if(updateError)throw updateError;
+    await loadRecords();
+    renderPage();
+  }catch(err){
+    message("odLogMessage",err.message,true);
+  }
+}
+
+/* =========================
+   CSV IMPORT FUNCTIONS
+========================= */
+
+function parseCSV(text){
+  const firstLine=text.split(/\r?\n/).find(line=>line.trim())||"";
+  const separators=[",",";","\t"];
+  let delimiter=",";
+  let highest=-1;
+
+  for(const sep of separators){
+    let count=0;
+    let quoted=false;
+    for(let i=0;i<firstLine.length;i++){
+      if(firstLine[i]==='"'){
+        if(quoted&&firstLine[i+1]==='"'){i++;continue;}
+        quoted=!quoted;
+      }else if(firstLine[i]===sep&&!quoted){
+        count++;
+      }
+    }
+    if(count>highest){
+      highest=count;
+      delimiter=sep;
+    }
+  }
+
+  const rows=[];
+  let row=[];
+  let cell="";
+  let quoted=false;
+
+  for(let i=0;i<text.length;i++){
+    const char=text[i];
+
+    if(char==='"'){
+      if(quoted&&text[i+1]==='"'){
+        cell+='"';
+        i++;
+      }else{
+        quoted=!quoted;
+      }
+    }else if(char===delimiter&&!quoted){
+      row.push(cell);
+      cell="";
+    }else if((char==="\n"||char==="\r")&&!quoted){
+      if(char==="\r"&&text[i+1]==="\n")i++;
+      row.push(cell);
+      if(row.some(value=>String(value).trim()!==""))rows.push(row);
+      row=[];
+      cell="";
+    }else{
+      cell+=char;
+    }
+  }
+
+  row.push(cell);
+  if(row.some(value=>String(value).trim()!==""))rows.push(row);
+
+  return rows;
+}
+
+function cleanHeader(value){
+  return String(value||"")
+    .toLowerCase()
+    .replace(/^\uFEFF/,"")
+    .replace(/[^a-z0-9]/g,"");
+}
+
+function detectColumns(headers){
+  const names=headers.map(cleanHeader);
+
+  function findColumn(exact,partial=[]){
+    let index=names.findIndex(name=>exact.includes(name));
+    if(index>=0)return index;
+    index=names.findIndex(name=>partial.some(part=>name.includes(part)));
+    return index;
+  }
+
+  return {
+    date:findColumn(
+      ["date","transactiondate","valuedate","postingdate","txndate"],
+      ["transactiondate","valuedate","postingdate"]
+    ),
+    description:findColumn(
+      ["description","narration","remarks","particulars","details","transactiondetails","merchant","payee"],
+      ["description","narration","particular","transactiondetails"]
+    ),
+    debit:findColumn(
+      ["debit","withdrawal","withdrawals","dr","paidout","moneyout"],
+      ["debit","withdrawal","paidout"]
+    ),
+    credit:findColumn(
+      ["credit","deposit","deposits","cr","paidin","moneyin"],
+      ["credit","deposit","paidin"]
+    ),
+    amount:findColumn(
+      ["amount","transactionamount","txnamount","value"],
+      ["transactionamount","txnamount"]
+    ),
+    type:findColumn(
+      ["type","transactiontype","drcr","crdr"],
+      ["transactiontype"]
+    ),
+    category:findColumn(
+      ["category","expensecategory"],
+      ["category"]
+    ),
+    reference:findColumn(
+      ["reference","referenceno","refno","transactionid","utr","upiid"],
+      ["reference","referenceno","transactionid","utr"]
+    )
+  };
+}
+
+function parseMoney(value){
+  if(value===null||value===undefined)return 0;
+  let str=String(value).trim();
+  if(!str)return 0;
+
+  const negative=/^\(.*\)$/.test(str);
+  str=str.replace(/[₹$€£,\s]/g,"").replace(/[()]/g,"").replace(/[^\d.-]/g,"");
+
+  const number=Number(str);
+  if(!Number.isFinite(number))return NaN;
+  return negative?-Math.abs(number):number;
+}
+
+function normaliseDate(value){
+  if(!value)return "";
+  const str=String(value).trim();
+  if(!str)return "";
+
+  let match=str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if(match){
+    const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
+    return validDateParts(year,month,day);
+  }
+
+  match=str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if(match){
+    const day=Number(match[1]),month=Number(match[2]),year=Number(match[3]);
+    return validDateParts(year,month,day);
+  }
+
+  match=str.match(/^(\d{1,2})[- ]([A-Za-z]{3,})[- ](\d{4})$/);
+  if(match){
+    const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+    const month=months.indexOf(match[2].slice(0,3).toLowerCase())+1;
+    return validDateParts(Number(match[3]),month,Number(match[1]));
+  }
+
+  return "";
+}
+
+function validDateParts(year,month,day){
+  if(year<1900||year>2100||month<1||month>12||day<1||day>31)return "";
+  const date=new Date(Date.UTC(year,month-1,day));
+  if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return "";
+  return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+}
+
+function makeFingerprint(item){
+  const date=String(item.date||"").trim();
+  const description=String(item.description||"").trim().toLowerCase().replace(/\s+/g," ");
+  const amount=Number(item.amount||0).toFixed(2);
+  const reference=String(item.reference||"").trim().toLowerCase();
+  return [date,description,amount,reference].join("|");
+}
+
+function normaliseRows(rows){
+  if(!rows.length)throw new Error("The CSV file appears to be empty.");
+
+  const headers=rows[0].map(value=>String(value||"").trim());
+  const columns=detectColumns(headers);
+
+  if(columns.date<0)throw new Error("Could not identify a date column. Please use a CSV with a Date or Transaction Date heading.");
+  if(columns.description<0)throw new Error("Could not identify a description or narration column.");
+
+  if(columns.debit<0&&columns.credit<0&&columns.amount<0){
+    throw new Error("Could not identify an Amount, Debit or Credit column.");
+  }
+
+  const result=[];
+  const invalid=[];
+
+  for(let i=1;i<rows.length;i++){
+    const row=rows[i];
+    const rawDate=row[columns.date]||"";
+    const date=normaliseDate(rawDate);
+    const description=String(row[columns.description]||"").trim();
+    const reference=columns.reference>=0?String(row[columns.reference]||"").trim():"";
+
+    let amount=0;
+    let type="expense";
+    let category=columns.category>=0?String(row[columns.category]||"").trim():"";
+
+    if(columns.debit>=0||columns.credit>=0){
+      const debit=columns.debit>=0?parseMoney(row[columns.debit]):0;
+      const credit=columns.credit>=0?parseMoney(row[columns.credit]):0;
+
+      if(Number.isNaN(debit)||Number.isNaN(credit)){
+        invalid.push({row:i+1,reason:"Invalid debit or credit amount"});
+        continue;
+      }
+
+      if(credit>0){
+        amount=credit;
+        type="income";
+      }else if(debit!==0){
+        amount=Math.abs(debit);
+        type="expense";
+      }else{
+        continue;
+      }
+    }else{
+      amount=parseMoney(row[columns.amount]);
+      if(Number.isNaN(amount)||amount===0){
+        invalid.push({row:i+1,reason:"Invalid or missing amount"});
+        continue;
+      }
+
+      const typeValue=columns.type>=0?String(row[columns.type]||"").toLowerCase():"";
+      const isCredit=/credit|\bcr\b|deposit|received|income/.test(typeValue);
+      type=isCredit||amount<0?"income":"expense";
+      amount=Math.abs(amount);
+    }
+
+    if(!date){
+      invalid.push({row:i+1,reason:"Date could not be understood"});
+      continue;
+    }
+    if(!description){
+      invalid.push({row:i+1,reason:"Missing transaction description"});
+      continue;
+    }
+    if(!amount||amount<=0){
+      invalid.push({row:i+1,reason:"Amount must be greater than zero"});
+      continue;
+    }
+
+    result.push({
+      date,
+      description,
+      amount,
+      type,
+      category:category||"Uncategorised",
+      reference,
+      source:"CSV Import"
+    });
+  }
+
+  return {transactions:result,invalid};
+}
+
+function getExistingFingerprints(){
+  return new Set(byType("tx").map(makeFingerprint));
+}
+
+function previewCSV(){
+  const file=$("csvFile")?.files?.[0];
+  if(!file){
+    message("csvMessage","Please choose a CSV file first.",true);
+    return;
+  }
+
+  if(file.size>10*1024*1024){
+    message("csvMessage","File is larger than 10 MB. Please upload a smaller CSV file.",true);
+    return;
+  }
+
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+    try{
+      const parsed=parseCSV(String(reader.result||""));
+      const normalised=normaliseRows(parsed);
+      const existing=getExistingFingerprints();
+      const seen=new Set();
+
+      csvRows=normalised.transactions.map(item=>{
+        const fingerprint=makeFingerprint(item);
+        let status="Ready";
+
+        if(existing.has(fingerprint)||seen.has(fingerprint)){
+          status="Duplicate";
+        }else{
+          seen.add(fingerprint);
+        }
+
+        return {...item,fingerprint,status};
+      });
+
+      csvFileName=file.name;
+      renderCsvPreview(normalised.invalid);
+      message("csvMessage","CSV analysed successfully. Review the preview before importing.");
+    }catch(err){
+      csvRows=[];
+      $("csvPreviewArea").innerHTML="";
+      message("csvMessage",err.message||"Could not read this CSV file.",true);
+    }
+  };
+
+  reader.onerror=()=>{
+    message("csvMessage","Could not read the selected file.",true);
+  };
+
+  reader.readAsText(file);
+}
+
+function renderCsvPreview(invalidRows=[]){
+  const ready=csvRows.filter(r=>r.status==="Ready");
+  const duplicate=csvRows.filter(r=>r.status==="Duplicate");
+
+  const previewRows=csvRows.slice(0,100);
+
+  $("csvPreviewArea").innerHTML=`
+    <div class="csv-stats">
+      <div class="csv-stat"><span>Ready to import</span><strong class="teal">${ready.length}</strong></div>
+      <div class="csv-stat"><span>Duplicates skipped</span><strong style="color:#ffc66b">${duplicate.length}</strong></div>
+      <div class="csv-stat"><span>Invalid rows</span><strong class="red">${invalidRows.length}</strong></div>
+    </div>
+
+    <p class="csv-help">File: <strong>${safe(csvFileName)}</strong>. Preview displays up to 100 valid rows. Duplicate and invalid entries will not be imported.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Date</th><th>Description</th><th>Type</th><th>Category</th><th>Amount</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          ${previewRows.map(r=>`
+            <tr>
+              <td>${safe(r.date)}</td>
+              <td>${safe(r.description)}</td>
+              <td>${safe(r.type)}</td>
+              <td>${safe(r.category)}</td>
+              <td>${currency(r.amount)}</td>
+              <td><span class="csv-status ${r.status==="Ready"?"csv-ready":"csv-duplicate"}">${r.status}</span></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    ${csvRows.length>100?`<p class="csv-help">Showing first 100 of ${csvRows.length} valid transactions.</p>`:""}
+
+    ${invalidRows.length?`
+      <h3 class="section-title" style="margin-top:20px">Rows needing attention</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>CSV row</th><th>Reason</th></tr></thead>
+          <tbody>
+            ${invalidRows.slice(0,50).map(r=>`<tr><td>${r.row}</td><td class="red">${safe(r.reason)}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      ${invalidRows.length>50?`<p class="csv-help">Showing first 50 invalid rows.</p>`:""}
+    `:""}
+
+    <div class="form-actions">
+      <button type="button" class="btn primary" id="importCsvBtn" ${ready.length===0?"disabled":""}>
+        Import ${ready.length} Transactions
+      </button>
+    </div>
+    <div id="csvImportMessage" class="message"></div>
+  `;
+
+  const importButton=$("importCsvBtn");
+  if(importButton)importButton.addEventListener("click",importCSVTransactions);
+}
+
+async function importCSVTransactions(){
+  const ready=csvRows.filter(r=>r.status==="Ready");
+
+  if(!ready.length){
+    message("csvImportMessage","There are no new transactions ready to import.",true);
+    return;
+  }
+
+  if(!confirm(`Import ${ready.length} transactions from "${csvFileName}" into your SmartMoney account?`)){
+    return;
+  }
+
+  const button=$("importCsvBtn");
+  if(button)button.disabled=true;
+  message("csvImportMessage","Importing transactions. Please wait...");
+
+  let imported=0;
+
+  try{
+    const batchSize=200;
+
+    for(let start=0;start<ready.length;start+=batchSize){
+      const batch=ready.slice(start,start+batchSize);
+
+      const payload=batch.map(item=>({
+        user_id:user.id,
+        record_id:crypto.randomUUID(),
+        record_type:"tx",
+        payload:{
+          type:item.type,
+          amount:item.amount,
+          category:item.category,
+          description:item.description,
+          date:item.date,
+          reference:item.reference,
+          source:"CSV Import",
+          sourceFile:csvFileName
+        }
+      }));
+
+      const {error}=await supabase.from("finance_records").insert(payload);
+      if(error)throw new Error(`Import stopped after ${imported} transactions: ${error.message}`);
+
+      imported+=batch.length;
+      message("csvImportMessage",`Imported ${imported} of ${ready.length} transactions...`);
+    }
+
+    await loadRecords();
+    csvRows=[];
+    csvFileName="";
+    $("csvPreviewArea").innerHTML="";
+    $("csvFile").value="";
+    message("csvMessage",`Successfully imported ${imported} transactions. Your records have been refreshed.`);
+    renderPage();
+  }catch(err){
+    message("csvImportMessage",err.message||"Import failed. Please check your connection and try again.",true);
+    if(button)button.disabled=false;
+  }
+}
+
+function clearCSVPreview(){
+  csvRows=[];
+  csvFileName="";
+  if($("csvFile"))$("csvFile").value="";
+  if($("csvPreviewArea"))$("csvPreviewArea").innerHTML="";
+  message("csvMessage","CSV preview cleared.");
+}
+
+/* =========================
+   END CSV IMPORT FUNCTIONS
+========================= */
+
+async function initialise(){
+  try{
+    const {data,error}=await supabase.auth.getSession();
+    if(error)throw error;
+    if(data.session)await enterApp(data.session.user);
+    else authScreen();
+  }catch(err){
+    authScreen();
+    message("authMessage","Connection error: "+err.message,true);
+  }
+}
+
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT")authScreen();
+});
+
+
+initialise();
+
+// Automatically refresh cloud records when returning to this tab.
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && user) {
+    await loadRecords();
+    renderPage();
+  }
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => {
+        console.log("SmartMoney service worker registered successfully");
+      })
+      .catch(error => {
+        console.error("Service worker registration failed:", error);
+      });
+  });
+}
+
 </script>
 </body>
 </html>

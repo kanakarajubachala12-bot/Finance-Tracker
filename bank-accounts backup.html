@@ -1,0 +1,1356 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartMoney - Bank Accounts</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#090d1b;color:#eef3ff;padding:20px}
+.container{max-width:1000px;margin:auto}
+h1{color:#66e6c5}
+.subtitle{color:#9daac5}
+.card{background:#141d32;border:1px solid #263653;border-radius:15px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{display:block;margin:10px 0 6px;color:#aebbd4;font-size:14px}
+input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #344562;background:#0b1427;color:white}
+button{padding:12px 18px;border:0;border-radius:9px;background:#54dfbb;color:#071a1b;font-weight:bold;cursor:pointer;margin-top:14px}
+button.secondary{background:#263957;color:white}
+button.danger{background:#9d394e;color:white}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.stat{background:#101a2d;border:1px solid #263653;border-radius:12px;padding:17px}
+.stat small{color:#9daac5}
+.stat h2{margin-bottom:0;color:#65e5c3}
+.account{border:1px solid #304361;background:#101a2d;padding:16px;border-radius:12px;margin-top:12px}
+.account h3{margin-top:0;color:#72e9ca}
+.account p{color:#bdc9df}
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:550px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #30405c}
+th{color:#70e8c8}
+.table-wrap{overflow-x:auto}
+.empty{color:#98a8c5;text-align:center;padding:20px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>SmartMoney – Bank Accounts</h1>
+<p class="subtitle">Manage your bank accounts, deposits, withdrawals and balances.</p>
+
+<div class="summary">
+ <div class="stat">
+  <small>Total Bank Balance</small>
+  <h2 id="totalBalance">₹0.00</h2>
+ </div>
+ <div class="stat">
+  <small>Total Accounts</small>
+  <h2 id="totalAccounts">0</h2>
+ </div>
+</div>
+
+<div class="card">
+<h2>Add Bank Account</h2>
+<div class="grid">
+ <div>
+  <label>Bank Name</label>
+  <input id="bankName" placeholder="e.g. SBI">
+ </div>
+ <div>
+  <label>Account Type</label>
+  <select id="accountType">
+   <option value="Savings">Savings</option>
+   <option value="Current">Current</option>
+   <option value="Salary">Salary</option>
+  </select>
+ </div>
+ <div>
+  <label>Account Nickname</label>
+  <input id="nickname" placeholder="e.g. Main Account">
+ </div>
+ <div>
+  <label>Opening Balance (₹)</label>
+  <input id="openingBalance" type="number" min="0" step="0.01" placeholder="0.00">
+ </div>
+ <div>
+  <label>Opening Date</label>
+  <input id="openingDate" type="date">
+ </div>
+</div>
+<button onclick="addAccount()">Add Account</button>
+</div>
+
+<div class="card">
+<h2>Record Deposit / Withdrawal</h2>
+<div class="grid">
+ <div>
+  <label>Select Account</label>
+  <select id="transactionAccount">
+   <option value="">Select account</option>
+  </select>
+ </div>
+ <div>
+  <label>Transaction Type</label>
+  <select id="transactionType">
+   <option value="deposit">Deposit</option>
+   <option value="withdrawal">Withdrawal</option>
+  </select>
+ </div>
+ <div>
+  <label>Amount (₹)</label>
+  <input id="transactionAmount" type="number" min="0.01" step="0.01" placeholder="Amount">
+ </div>
+ <div>
+  <label>Date</label>
+  <input id="transactionDate" type="date">
+ </div>
+ <div>
+
+ <div>
+ <label>Description</label>
+ <input id="transactionDescription" placeholder="e.g. Salary credit">
+</div>
+
+<div>
+ <label>Transaction Purpose</label>
+ <select id="transactionPurpose">
+   <option value="income">Income</option>
+   <option value="expense">Expense</option>
+   <option value="transfer">Own Account Transfer</option>
+   <option value="card_payment">Credit Card Payment</option>
+   <option value="loan_repayment">Loan Repayment</option>
+ </select>
+</div>
+
+</div>
+<button onclick="addTransaction()">Save Transaction</button>
+</div>
+
+<div class="card">
+<h2>Your Bank Accounts</h2>
+<div id="accountsList">
+ <p class="empty">No bank accounts added yet.</p>
+</div>
+</div>
+
+<div class="card">
+<h2>Transaction History</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th><th>Bank</th><th>Type</th><th>Description</th><th>Amount</th>
+</tr>
+</thead>
+<tbody id="history">
+<tr><td colspan="5" class="empty">No transactions yet.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<p class="subtitle">This initial version stores data in this browser only. Cloud sync will be added in the next step.</p>
+</div>
+
+<script>
+const STORAGE_KEY = "smartmoney_bank_accounts_v1";
+
+let accounts = [];
+let transactions = [];
+
+function loadData(){
+ try{
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  accounts = Array.isArray(saved.accounts) ? saved.accounts : [];
+  transactions = Array.isArray(saved.transactions) ? saved.transactions : [];
+ }catch(error){
+  accounts = [];
+  transactions = [];
+ }
+ render();
+}
+
+function saveData(){
+ localStorage.setItem(STORAGE_KEY, JSON.stringify({
+  accounts,
+  transactions
+ }));
+}
+
+function money(value){
+ return new Intl.NumberFormat("en-IN",{
+  style:"currency",
+  currency:"INR"
+ }).format(Number(value)||0);
+}
+
+function accountBalance(accountId){
+ const account = accounts.find(a=>a.id===accountId);
+ if(!account) return 0;
+
+ return Number(account.openingBalance) +
+  transactions
+   .filter(t=>t.accountId===accountId)
+   .reduce((total,t)=>{
+    return total + (t.type==="deposit" ? Number(t.amount) : -Number(t.amount));
+   },0);
+}
+
+function addAccount(){
+ const bankName = document.getElementById("bankName").value.trim();
+ const openingBalance = Number(document.getElementById("openingBalance").value);
+ const openingDate = document.getElementById("openingDate").value;
+
+ if(!bankName || !openingDate || !Number.isFinite(openingBalance) || openingBalance<0){
+  alert("Please enter a valid bank name, opening balance and date.");
+  return;
+ }
+
+ accounts.push({
+  id:crypto.randomUUID(),
+  bankName,
+  accountType:document.getElementById("accountType").value,
+  nickname:document.getElementById("nickname").value.trim(),
+  openingBalance,
+  openingDate
+ });
+
+ saveData();
+ document.getElementById("bankName").value="";
+ document.getElementById("nickname").value="";
+ document.getElementById("openingBalance").value="";
+ document.getElementById("openingDate").value="";
+ render();
+ alert("Bank account added successfully.");
+}
+
+function addTransaction(){
+ const accountId=document.getElementById("transactionAccount").value;
+ const type=document.getElementById("transactionType").value;
+ const amount=Number(document.getElementById("transactionAmount").value);
+ const date=document.getElementById("transactionDate").value;
+ const description=document.getElementById("transactionDescription").value.trim();
+
+ if(!accountId || !date || !Number.isFinite(amount) || amount<=0){
+  alert("Please select an account and enter a valid amount and date.");
+  return;
+ }
+
+ if(type==="withdrawal" && amount>accountBalance(accountId)){
+  alert("Insufficient account balance for this withdrawal.");
+  return;
+ }
+
+ transactions.push({
+  id:crypto.randomUUID(),
+  accountId,
+  type,
+  amount,
+  date,
+  description
+ });
+
+ saveData();
+ document.getElementById("transactionAmount").value="";
+ document.getElementById("transactionDescription").value="";
+ render();
+ alert("Transaction saved successfully.");
+}
+
+function deleteAccount(id){
+ if(transactions.some(t=>t.accountId===id)){
+  alert("This account has transactions. Please retain it to preserve transaction history.");
+  return;
+ }
+ if(!confirm("Delete this bank account?")) return;
+ accounts=accounts.filter(a=>a.id!==id);
+ saveData();
+ render();
+}
+
+function render(){
+ const total=accounts.reduce((sum,a)=>sum+accountBalance(a.id),0);
+ document.getElementById("totalBalance").textContent=money(total);
+ document.getElementById("totalAccounts").textContent=accounts.length;
+
+ const list=document.getElementById("accountsList");
+ list.innerHTML="";
+
+ if(!accounts.length){
+  list.innerHTML='<p class="empty">No bank accounts added yet.</p>';
+ }else{
+  accounts.forEach(a=>{
+   const div=document.createElement("div");
+   div.className="account";
+
+   const title=document.createElement("h3");
+   title.textContent=a.bankName+" – "+(a.nickname||a.accountType);
+
+   const details=document.createElement("p");
+   details.textContent=a.accountType+" | Opening balance: "+money(a.openingBalance)+" | Opening date: "+a.openingDate;
+
+   const balance=document.createElement("h2");
+   balance.textContent=money(accountBalance(a.id));
+   balance.style.color="#65e5c3";
+
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="Delete Account";
+   del.onclick=()=>deleteAccount(a.id);
+
+   div.append(title,details,balance,del);
+   list.appendChild(div);
+  });
+ }
+
+ const select=document.getElementById("transactionAccount");
+ const selected=select.value;
+ select.innerHTML='<option value="">Select account</option>';
+
+ accounts.forEach(a=>{
+  const option=document.createElement("option");
+  option.value=a.id;
+  option.textContent=a.bankName+" – "+(a.nickname||a.accountType);
+  select.appendChild(option);
+ });
+
+ if(accounts.some(a=>a.id===selected)) select.value=selected;
+
+ const history=document.getElementById("history");
+ history.innerHTML="";
+
+ const sorted=[...transactions].sort((a,b)=>b.date.localeCompare(a.date));
+
+ if(!sorted.length){
+  history.innerHTML='<tr><td colspan="5" class="empty">No transactions yet.</td></tr>';
+ }else{
+  sorted.forEach(t=>{
+   const account=accounts.find(a=>a.id===t.accountId);
+   const row=document.createElement("tr");
+   [
+    t.date,
+    account?account.bankName:"Unknown account",
+    t.type==="deposit"?"Deposit":"Withdrawal",
+    t.description||"-",
+    (t.type==="deposit"?"+":"-")+money(t.amount)
+   ].forEach(value=>{
+    const cell=document.createElement("td");
+    cell.textContent=value;
+    row.appendChild(cell);
+   });
+   history.appendChild(row);
+  });
+ }
+}
+
+const today=new Date().toISOString().slice(0,10);
+document.getElementById("openingDate").value=today;
+document.getElementById("transactionDate").value=today;
+loadData();
+</script>
+
+<script type="module">
+import { supabase } from "./supabase-client.js";
+
+const STORAGE_KEY = "smartmoney_bank_accounts_v1";
+
+let accounts = [];
+let transactions = [];
+let currentUser = null;
+
+function money(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR"
+  }).format(Number(value) || 0);
+}
+
+function accountBalance(accountId) {
+  const account = accounts.find(a => a.id === accountId);
+  if (!account) return 0;
+
+  return Number(account.openingBalance) +
+    transactions
+      .filter(t => t.accountId === accountId)
+      .reduce((total, t) =>
+        total + (t.type === "deposit"
+          ? Number(t.amount)
+          : -Number(t.amount)), 0);
+}
+
+async function saveAccount(account) {
+  const payload = {
+    kind: "bank_account",
+    ...account,
+    transactions: transactions.filter(
+      t => t.accountId === account.id
+    )
+  };
+
+  const { error } = await supabase
+    .from("finance_records")
+    .upsert({
+      user_id: currentUser.id,
+      record_id: "bank-account-" + account.id,
+      record_type: "account",
+      payload
+    }, {
+      onConflict: "user_id,record_id"
+    });
+
+  if (error) throw error;
+}
+
+async function saveAllAccounts() {
+  for (const account of accounts) {
+    await saveAccount(account);
+  }
+}
+
+async function loadCloudData() {
+  const { data, error } = await supabase
+    .from("finance_records")
+    .select("record_id,payload")
+    .eq("user_id", currentUser.id)
+    .eq("record_type", "account");
+
+  if (error) throw error;
+
+  accounts = [];
+  transactions = [];
+
+  (data || []).forEach(row => {
+    const p = row.payload || {};
+
+    if (p.kind !== "bank_account") return;
+
+    const { transactions: accountTransactions = [], ...account } = p;
+
+    accounts.push(account);
+
+    if (Array.isArray(accountTransactions)) {
+      transactions.push(...accountTransactions);
+    }
+  });
+}
+
+async function addAccount() {
+  const bankName = document.getElementById("bankName").value.trim();
+  const openingBalance = Number(
+    document.getElementById("openingBalance").value
+  );
+  const openingDate = document.getElementById("openingDate").value;
+
+  if (!bankName || !openingDate ||
+      !Number.isFinite(openingBalance) || openingBalance < 0) {
+    alert("Enter a valid bank name, opening balance and date.");
+    return;
+  }
+
+  const account = {
+    id: crypto.randomUUID(),
+    bankName,
+    accountType: document.getElementById("accountType").value,
+    nickname: document.getElementById("nickname").value.trim(),
+    openingBalance,
+    openingDate
+  };
+
+  accounts.push(account);
+
+  try {
+    await saveAccount(account);
+    document.getElementById("bankName").value = "";
+    document.getElementById("nickname").value = "";
+    document.getElementById("openingBalance").value = "";
+    document.getElementById("openingDate").value = today;
+    render();
+    alert("Bank account saved to your cloud successfully.");
+  } catch (error) {
+    accounts = accounts.filter(a => a.id !== account.id);
+    alert("Could not save account: " + error.message);
+  }
+}
+
+async function addTransaction() {
+  const accountId = document.getElementById("transactionAccount").value;
+  const type = document.getElementById("transactionType").value;
+  const amount = Number(
+    document.getElementById("transactionAmount").value
+  );
+  const date = document.getElementById("transactionDate").value;
+  const description =
+    document.getElementById("transactionDescription").value.trim();
+  const purpose =
+    document.getElementById("transactionPurpose").value;
+
+  if (!accountId || !date ||
+      !Number.isFinite(amount) || amount <= 0) {
+    alert("Select an account and enter a valid amount and date.");
+    return;
+  }
+
+  if (!["income", "expense", "transfer", "card_payment", "loan_repayment"].includes(purpose)) {
+    alert("Please select a valid transaction purpose.");
+    return;
+  }
+
+  if (type === "withdrawal" && amount > accountBalance(accountId)) {
+    alert("Insufficient account balance for this withdrawal.");
+    return;
+  }
+
+  const account = accounts.find(a => a.id === accountId);
+
+  if (!account) {
+    alert("Selected bank account was not found.");
+    return;
+  }
+
+  const transaction = {
+    id: crypto.randomUUID(),
+    accountId,
+    type,
+    amount,
+    date,
+    description,
+    purpose
+  };
+
+  transactions.push(transaction);
+
+  const linkedRecordId = "bank-tx-" + transaction.id;
+
+  const linkedRecord = {
+    type: purpose,
+    amount,
+    date,
+    description: description || purpose.replaceAll("_", " "),
+    category: purpose.replaceAll("_", " "),
+    source: "Bank Account",
+    bankAccountId: accountId,
+    bankName: account.bankName,
+    bankTransactionId: transaction.id,
+    bankTransactionType: type,
+    purpose
+  };
+
+  try {
+    // First save the bank transaction.
+    await saveAccount(account);
+
+    // Then create or update its linked Transactions record.
+    const { error } = await supabase
+      .from("finance_records")
+      .upsert({
+        user_id: currentUser.id,
+        record_id: linkedRecordId,
+        record_type: "tx",
+        payload: linkedRecord
+      }, {
+        onConflict: "user_id,record_id"
+      });
+
+    if (error) throw error;
+
+    document.getElementById("transactionAmount").value = "";
+    document.getElementById("transactionDescription").value = "";
+
+    render();
+
+    alert("Bank transaction and linked transaction saved successfully.");
+
+  } catch (error) {
+    // Roll back the bank transaction if either save fails.
+    transactions = transactions.filter(
+      t => t.id !== transaction.id
+    );
+
+    try {
+      await saveAccount(account);
+    } catch (rollbackError) {
+      console.error("Bank transaction rollback failed:", rollbackError);
+    }
+
+    alert("Could not complete transaction synchronization: " + error.message);
+  }
+}
+
+
+function render() {
+  const total = accounts.reduce(
+    (sum, a) => sum + accountBalance(a.id), 0
+  );
+
+  document.getElementById("totalBalance").textContent = money(total);
+  document.getElementById("totalAccounts").textContent = accounts.length;
+
+  const list = document.getElementById("accountsList");
+  list.innerHTML = "";
+
+  if (!accounts.length) {
+    list.textContent = "No bank accounts added yet.";
+  }
+
+  accounts.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "account";
+
+    const title = document.createElement("h3");
+    title.textContent = a.bankName + " – " + (a.nickname || a.accountType);
+
+    const details = document.createElement("p");
+    details.textContent =
+      a.accountType + " | Opening balance: " +
+      money(a.openingBalance) + " | Opening date: " + a.openingDate;
+
+    const balance = document.createElement("h2");
+    balance.textContent = money(accountBalance(a.id));
+    balance.style.color = "#65e5c3";
+
+    div.append(title, details, balance);
+    list.appendChild(div);
+  });
+
+  const select = document.getElementById("transactionAccount");
+  const selected = select.value;
+
+  select.innerHTML = '<option value="">Select account</option>';
+
+  accounts.forEach(a => {
+    const option = document.createElement("option");
+    option.value = a.id;
+    option.textContent = a.bankName + " – " +
+      (a.nickname || a.accountType);
+    select.appendChild(option);
+  });
+
+  if (accounts.some(a => a.id === selected)) {
+    select.value = selected;
+  }
+
+  const history = document.getElementById("history");
+  history.innerHTML = "";
+
+  const sorted = [...transactions].sort(
+    (a, b) => b.date.localeCompare(a.date)
+  );
+
+  if (!sorted.length) {
+    history.innerHTML =
+      '<tr><td colspan="5" class="empty">No transactions yet.</td></tr>';
+  }
+
+  sorted.forEach(t => {
+    const account = accounts.find(a => a.id === t.accountId);
+    const row = document.createElement("tr");
+
+    [
+      t.date,
+      account ? account.bankName : "Unknown account",
+      t.type === "deposit" ? "Deposit" : "Withdrawal",
+      t.description || "-",
+      (t.type === "deposit" ? "+" : "-") + money(t.amount)
+    ].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    history.appendChild(row);
+  });
+}
+
+async function startApp() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    alert("Could not check login: " + error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+
+  if (!currentUser) {
+    document.body.innerHTML =
+      "<h2>Please log in through your SmartMoney main page first.</h2>";
+    return;
+  }
+
+  try {
+    await loadCloudData();
+
+    // Import old browser data only when no bank accounts
+    // have been found in the cloud.
+    if (accounts.length === 0) {
+      const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "{}"
+      );
+
+      const oldAccounts = Array.isArray(saved.accounts)
+        ? saved.accounts : [];
+
+      const oldTransactions = Array.isArray(saved.transactions)
+        ? saved.transactions : [];
+
+      if (oldAccounts.length) {
+        accounts = oldAccounts;
+        transactions = oldTransactions;
+        await saveAllAccounts();
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+
+    render();
+  } catch (error) {
+    alert("Cloud loading failed: " + error.message);
+  }
+}
+
+const today = new Date().toISOString().slice(0, 10);
+document.getElementById("openingDate").value = today;
+document.getElementById("transactionDate").value = today;
+
+document.querySelector(
+  'button[onclick="addAccount()"]'
+).onclick = addAccount;
+
+document.querySelector(
+  'button[onclick="addTransaction()"]'
+).onclick = addTransaction;
+
+startApp();
+</script>
+
+<script type="module">
+import { supabase } from "./supabase-client.js";
+
+const STORAGE_KEY = "smartmoney_bank_accounts_v1";
+
+let accounts = [];
+let transactions = [];
+let currentUser = null;
+
+function money(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR"
+  }).format(Number(value) || 0);
+}
+
+function accountBalance(accountId) {
+  const account = accounts.find(a => a.id === accountId);
+  if (!account) return 0;
+
+  return Number(account.openingBalance) +
+    transactions
+      .filter(t => t.accountId === accountId)
+      .reduce((total, t) =>
+        total + (t.type === "deposit"
+          ? Number(t.amount)
+          : -Number(t.amount)), 0);
+}
+
+async function saveAccount(account) {
+  const payload = {
+    kind: "bank_account",
+    ...account,
+    transactions: transactions.filter(
+      t => t.accountId === account.id
+    )
+  };
+
+  const { error } = await supabase
+    .from("finance_records")
+    .upsert({
+      user_id: currentUser.id,
+      record_id: "bank-account-" + account.id,
+      record_type: "account",
+      payload
+    }, {
+      onConflict: "user_id,record_id"
+    });
+
+  if (error) throw error;
+}
+
+async function saveAllAccounts() {
+  for (const account of accounts) {
+    await saveAccount(account);
+  }
+}
+
+async function loadCloudData() {
+  const { data, error } = await supabase
+    .from("finance_records")
+    .select("record_id,payload")
+    .eq("user_id", currentUser.id)
+    .eq("record_type", "account");
+
+  if (error) throw error;
+
+  accounts = [];
+  transactions = [];
+
+  (data || []).forEach(row => {
+    const p = row.payload || {};
+
+    if (p.kind !== "bank_account") return;
+
+    const { transactions: accountTransactions = [], ...account } = p;
+
+    accounts.push(account);
+
+    if (Array.isArray(accountTransactions)) {
+      transactions.push(...accountTransactions);
+    }
+  });
+}
+
+async function addAccount() {
+  const bankName = document.getElementById("bankName").value.trim();
+  const openingBalance = Number(
+    document.getElementById("openingBalance").value
+  );
+  const openingDate = document.getElementById("openingDate").value;
+
+  if (!bankName || !openingDate ||
+      !Number.isFinite(openingBalance) || openingBalance < 0) {
+    alert("Enter a valid bank name, opening balance and date.");
+    return;
+  }
+
+  const account = {
+    id: crypto.randomUUID(),
+    bankName,
+    accountType: document.getElementById("accountType").value,
+    nickname: document.getElementById("nickname").value.trim(),
+    openingBalance,
+    openingDate
+  };
+
+  accounts.push(account);
+
+  try {
+    await saveAccount(account);
+    document.getElementById("bankName").value = "";
+    document.getElementById("nickname").value = "";
+    document.getElementById("openingBalance").value = "";
+    document.getElementById("openingDate").value = today;
+    render();
+    alert("Bank account saved to your cloud successfully.");
+  } catch (error) {
+    accounts = accounts.filter(a => a.id !== account.id);
+    alert("Could not save account: " + error.message);
+  }
+}
+
+async function addTransaction() {
+  const accountId = document.getElementById("transactionAccount").value;
+  const type = document.getElementById("transactionType").value;
+  const amount = Number(
+    document.getElementById("transactionAmount").value
+  );
+  const date = document.getElementById("transactionDate").value;
+  const description =
+    document.getElementById("transactionDescription").value.trim();
+
+  if (!accountId || !date ||
+      !Number.isFinite(amount) || amount <= 0) {
+    alert("Select an account and enter a valid amount and date.");
+    return;
+  }
+
+  if (type === "withdrawal" && amount > accountBalance(accountId)) {
+    alert("Insufficient account balance for this withdrawal.");
+    return;
+  }
+
+  const transaction = {
+    id: crypto.randomUUID(),
+    accountId,
+    type,
+    amount,
+    date,
+    description
+  };
+
+  transactions.push(transaction);
+
+  const account = accounts.find(a => a.id === accountId);
+
+  try {
+    await saveAccount(account);
+    document.getElementById("transactionAmount").value = "";
+    document.getElementById("transactionDescription").value = "";
+    render();
+    alert("Transaction saved to your cloud successfully.");
+  } catch (error) {
+    transactions = transactions.filter(t => t.id !== transaction.id);
+    alert("Could not save transaction: " + error.message);
+  }
+}
+
+function render() {
+  const total = accounts.reduce(
+    (sum, a) => sum + accountBalance(a.id), 0
+  );
+
+  document.getElementById("totalBalance").textContent = money(total);
+  document.getElementById("totalAccounts").textContent = accounts.length;
+
+  const list = document.getElementById("accountsList");
+  list.innerHTML = "";
+
+  if (!accounts.length) {
+    list.textContent = "No bank accounts added yet.";
+  }
+
+  accounts.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "account";
+
+    const title = document.createElement("h3");
+    title.textContent = a.bankName + " – " + (a.nickname || a.accountType);
+
+    const details = document.createElement("p");
+    details.textContent =
+      a.accountType + " | Opening balance: " +
+      money(a.openingBalance) + " | Opening date: " + a.openingDate;
+
+    const balance = document.createElement("h2");
+    balance.textContent = money(accountBalance(a.id));
+    balance.style.color = "#65e5c3";
+
+    div.append(title, details, balance);
+    list.appendChild(div);
+  });
+
+  const select = document.getElementById("transactionAccount");
+  const selected = select.value;
+
+  select.innerHTML = '<option value="">Select account</option>';
+
+  accounts.forEach(a => {
+    const option = document.createElement("option");
+    option.value = a.id;
+    option.textContent = a.bankName + " – " +
+      (a.nickname || a.accountType);
+    select.appendChild(option);
+  });
+
+  if (accounts.some(a => a.id === selected)) {
+    select.value = selected;
+  }
+
+  const history = document.getElementById("history");
+  history.innerHTML = "";
+
+  const sorted = [...transactions].sort(
+    (a, b) => b.date.localeCompare(a.date)
+  );
+
+  if (!sorted.length) {
+    history.innerHTML =
+      '<tr><td colspan="5" class="empty">No transactions yet.</td></tr>';
+  }
+
+  sorted.forEach(t => {
+    const account = accounts.find(a => a.id === t.accountId);
+    const row = document.createElement("tr");
+
+    [
+      t.date,
+      account ? account.bankName : "Unknown account",
+      t.type === "deposit" ? "Deposit" : "Withdrawal",
+      t.description || "-",
+      (t.type === "deposit" ? "+" : "-") + money(t.amount)
+    ].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    history.appendChild(row);
+  });
+}
+
+async function startApp() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    alert("Could not check login: " + error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+
+  if (!currentUser) {
+    document.body.innerHTML =
+      "<h2>Please log in through your SmartMoney main page first.</h2>";
+    return;
+  }
+
+  try {
+    await loadCloudData();
+
+    // Import old browser data only when no bank accounts
+    // have been found in the cloud.
+    if (accounts.length === 0) {
+      const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "{}"
+      );
+
+      const oldAccounts = Array.isArray(saved.accounts)
+        ? saved.accounts : [];
+
+      const oldTransactions = Array.isArray(saved.transactions)
+        ? saved.transactions : [];
+
+      if (oldAccounts.length) {
+        accounts = oldAccounts;
+        transactions = oldTransactions;
+        await saveAllAccounts();
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+
+    render();
+  } catch (error) {
+    alert("Cloud loading failed: " + error.message);
+  }
+}
+
+const today = new Date().toISOString().slice(0, 10);
+document.getElementById("openingDate").value = today;
+document.getElementById("transactionDate").value = today;
+
+document.querySelector(
+  'button[onclick="addAccount()"]'
+).onclick = addAccount;
+
+document.querySelector(
+  'button[onclick="addTransaction()"]'
+).onclick = addTransaction;
+
+startApp();
+
+</script>
+
+<script type="module">
+import { supabase } from "./supabase-client.js";
+
+const STORAGE_KEY = "smartmoney_bank_accounts_v1";
+
+let accounts = [];
+let transactions = [];
+let currentUser = null;
+
+function money(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR"
+  }).format(Number(value) || 0);
+}
+
+function accountBalance(accountId) {
+  const account = accounts.find(a => a.id === accountId);
+  if (!account) return 0;
+
+  return Number(account.openingBalance) +
+    transactions
+      .filter(t => t.accountId === accountId)
+      .reduce((total, t) =>
+        total + (t.type === "deposit"
+          ? Number(t.amount)
+          : -Number(t.amount)), 0);
+}
+
+async function saveAccount(account) {
+  const payload = {
+    kind: "bank_account",
+    ...account,
+    transactions: transactions.filter(
+      t => t.accountId === account.id
+    )
+  };
+
+  const { error } = await supabase
+    .from("finance_records")
+    .upsert({
+      user_id: currentUser.id,
+      record_id: "bank-account-" + account.id,
+      record_type: "account",
+      payload
+    }, {
+      onConflict: "user_id,record_id"
+    });
+
+  if (error) throw error;
+}
+
+async function saveAllAccounts() {
+  for (const account of accounts) {
+    await saveAccount(account);
+  }
+}
+
+async function loadCloudData() {
+  const { data, error } = await supabase
+    .from("finance_records")
+    .select("record_id,payload")
+    .eq("user_id", currentUser.id)
+    .eq("record_type", "account");
+
+  if (error) throw error;
+
+  accounts = [];
+  transactions = [];
+
+  (data || []).forEach(row => {
+    const p = row.payload || {};
+
+    if (p.kind !== "bank_account") return;
+
+    const { transactions: accountTransactions = [], ...account } = p;
+
+    accounts.push(account);
+
+    if (Array.isArray(accountTransactions)) {
+      transactions.push(...accountTransactions);
+    }
+  });
+}
+
+async function addAccount() {
+  const bankName = document.getElementById("bankName").value.trim();
+  const openingBalance = Number(
+    document.getElementById("openingBalance").value
+  );
+  const openingDate = document.getElementById("openingDate").value;
+
+  if (!bankName || !openingDate ||
+      !Number.isFinite(openingBalance) || openingBalance < 0) {
+    alert("Enter a valid bank name, opening balance and date.");
+    return;
+  }
+
+  const account = {
+    id: crypto.randomUUID(),
+    bankName,
+    accountType: document.getElementById("accountType").value,
+    nickname: document.getElementById("nickname").value.trim(),
+    openingBalance,
+    openingDate
+  };
+
+  accounts.push(account);
+
+  try {
+    await saveAccount(account);
+    document.getElementById("bankName").value = "";
+    document.getElementById("nickname").value = "";
+    document.getElementById("openingBalance").value = "";
+    document.getElementById("openingDate").value = today;
+    render();
+    alert("Bank account saved to your cloud successfully.");
+  } catch (error) {
+    accounts = accounts.filter(a => a.id !== account.id);
+    alert("Could not save account: " + error.message);
+  }
+}
+
+async function addTransaction() {
+  const accountId = document.getElementById("transactionAccount").value;
+  const type = document.getElementById("transactionType").value;
+  const amount = Number(
+    document.getElementById("transactionAmount").value
+  );
+  const date = document.getElementById("transactionDate").value;
+  const description =
+    document.getElementById("transactionDescription").value.trim();
+
+  if (!accountId || !date ||
+      !Number.isFinite(amount) || amount <= 0) {
+    alert("Select an account and enter a valid amount and date.");
+    return;
+  }
+
+  if (type === "withdrawal" && amount > accountBalance(accountId)) {
+    alert("Insufficient account balance for this withdrawal.");
+    return;
+  }
+
+  const transaction = {
+    id: crypto.randomUUID(),
+    accountId,
+    type,
+    amount,
+    date,
+    description
+  };
+
+  transactions.push(transaction);
+
+  const account = accounts.find(a => a.id === accountId);
+
+  try {
+    await saveAccount(account);
+    document.getElementById("transactionAmount").value = "";
+    document.getElementById("transactionDescription").value = "";
+    render();
+    alert("Transaction saved to your cloud successfully.");
+  } catch (error) {
+    transactions = transactions.filter(t => t.id !== transaction.id);
+    alert("Could not save transaction: " + error.message);
+  }
+}
+
+function render() {
+  const total = accounts.reduce(
+    (sum, a) => sum + accountBalance(a.id), 0
+  );
+
+  document.getElementById("totalBalance").textContent = money(total);
+  document.getElementById("totalAccounts").textContent = accounts.length;
+
+  const list = document.getElementById("accountsList");
+  list.innerHTML = "";
+
+  if (!accounts.length) {
+    list.textContent = "No bank accounts added yet.";
+  }
+
+  accounts.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "account";
+
+    const title = document.createElement("h3");
+    title.textContent = a.bankName + " – " + (a.nickname || a.accountType);
+
+    const details = document.createElement("p");
+    details.textContent =
+      a.accountType + " | Opening balance: " +
+      money(a.openingBalance) + " | Opening date: " + a.openingDate;
+
+    const balance = document.createElement("h2");
+    balance.textContent = money(accountBalance(a.id));
+    balance.style.color = "#65e5c3";
+
+    div.append(title, details, balance);
+    list.appendChild(div);
+  });
+
+  const select = document.getElementById("transactionAccount");
+  const selected = select.value;
+
+  select.innerHTML = '<option value="">Select account</option>';
+
+  accounts.forEach(a => {
+    const option = document.createElement("option");
+    option.value = a.id;
+    option.textContent = a.bankName + " – " +
+      (a.nickname || a.accountType);
+    select.appendChild(option);
+  });
+
+  if (accounts.some(a => a.id === selected)) {
+    select.value = selected;
+  }
+
+  const history = document.getElementById("history");
+  history.innerHTML = "";
+
+  const sorted = [...transactions].sort(
+    (a, b) => b.date.localeCompare(a.date)
+  );
+
+  if (!sorted.length) {
+    history.innerHTML =
+      '<tr><td colspan="5" class="empty">No transactions yet.</td></tr>';
+  }
+
+  sorted.forEach(t => {
+    const account = accounts.find(a => a.id === t.accountId);
+    const row = document.createElement("tr");
+
+    [
+      t.date,
+      account ? account.bankName : "Unknown account",
+      t.type === "deposit" ? "Deposit" : "Withdrawal",
+      t.description || "-",
+      (t.type === "deposit" ? "+" : "-") + money(t.amount)
+    ].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    history.appendChild(row);
+  });
+}
+
+async function startApp() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    alert("Could not check login: " + error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+
+  if (!currentUser) {
+    document.body.innerHTML =
+      "<h2>Please log in through your SmartMoney main page first.</h2>";
+    return;
+  }
+
+  try {
+    await loadCloudData();
+
+    // Import old browser data only when no bank accounts
+    // have been found in the cloud.
+    if (accounts.length === 0) {
+      const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "{}"
+      );
+
+      const oldAccounts = Array.isArray(saved.accounts)
+        ? saved.accounts : [];
+
+      const oldTransactions = Array.isArray(saved.transactions)
+        ? saved.transactions : [];
+
+      if (oldAccounts.length) {
+        accounts = oldAccounts;
+        transactions = oldTransactions;
+        await saveAllAccounts();
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    }
+
+    render();
+  } catch (error) {
+    alert("Cloud loading failed: " + error.message);
+  }
+}
+
+const today = new Date().toISOString().slice(0, 10);
+document.getElementById("openingDate").value = today;
+document.getElementById("transactionDate").value = today;
+
+document.querySelector(
+  'button[onclick="addAccount()"]'
+).onclick = addAccount;
+
+document.querySelector(
+  'button[onclick="addTransaction()"]'
+).onclick = addTransaction;
+
+startApp();
+</script>
+
+</script>
+</body>
+</html>
